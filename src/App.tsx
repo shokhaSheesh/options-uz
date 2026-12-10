@@ -18,6 +18,7 @@ import Scanners from './pages/scanners/Scanners'
 import Journal from './pages/journal/Journal'
 import Profile from './pages/journal/Profile'
 import Risk from './pages/risk/Risk'
+import WhatIf from './pages/whatif/WhatIf'
 import Financials from './pages/financials/Financials'
 import Institutions from './pages/institutions/Institutions'
 
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/scanners" element={<Scanners />} />
             <Route path="/journal" element={<Journal />} />
             <Route path="/journal/:handle" element={<Profile />} />
+            <Route path="/what-if" element={<WhatIf />} />
             <Route path="/risk" element={<Risk />} />
             <Route path="/risk/:tk" element={<Risk />} />
             <Route path="/financials" element={<Financials />} />
