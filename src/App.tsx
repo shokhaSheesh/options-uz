@@ -14,6 +14,7 @@ import EarningsAnalysis from './pages/earnings/EarningsAnalysis'
 import States from './pages/states/States'
 import Backtest from './pages/backtest/Backtest'
 import Historical from './pages/historical/Historical'
+import Scanners from './pages/scanners/Scanners'
 
 function ScrollTop() {
   const { pathname, hash } = useLocation()
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/demo" element={<Demo />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/historical" element={<Historical />} />
+            <Route path="/scanners" element={<Scanners />} />
             <Route path="/backtest" element={<Backtest />} />
             <Route path="/states" element={<States />} />
             <Route path="*" element={<Placeholder />} />
