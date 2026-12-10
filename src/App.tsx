@@ -1,0 +1,71 @@
+import { useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import { AssistantProvider } from './components/Assistant'
+import Landing from './pages/landing/Landing'
+import PricingPage from './pages/PricingPage'
+import Placeholder from './pages/Placeholder'
+import Calculator from './pages/calculator/Calculator'
+import Scanner from './pages/earnings/Scanner'
+import Demo from './pages/demo/Demo'
+import Portfolio from './pages/portfolio/Portfolio'
+import EarningsAnalysis from './pages/earnings/EarningsAnalysis'
+import States from './pages/states/States'
+import Backtest from './pages/backtest/Backtest'
+import Historical from './pages/historical/Historical'
+
+function ScrollTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+/** On phones the app has no marketing footer except on home and pricing */
+function FooterSlot() {
+  const { pathname } = useLocation()
+  const full = pathname === '/' || pathname === '/pricing'
+  return (
+    <>
+      <div className={full ? undefined : 'max-md:hidden'}>
+        <Footer />
+      </div>
+      {/* room for the tab bar */}
+      <div className="h-[calc(58px+env(safe-area-inset-bottom))] md:hidden" aria-hidden />
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollTop />
+      <AssistantProvider>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
+        Skip to content
+      </a>
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <main id="main" className="flex-1">
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/calculator" element={<Calculator />} />
+            <Route path="/earnings" element={<Scanner />} />
+            <Route path="/earnings/:tk" element={<EarningsAnalysis />} />
+            <Route path="/demo" element={<Demo />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/historical" element={<Historical />} />
+            <Route path="/backtest" element={<Backtest />} />
+            <Route path="/states" element={<States />} />
+            <Route path="*" element={<Placeholder />} />
+          </Routes>
+        </main>
+        <FooterSlot />
+      </div>
+      </AssistantProvider>
+    </BrowserRouter>
+  )
+}

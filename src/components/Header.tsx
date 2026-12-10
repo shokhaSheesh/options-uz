@@ -1,0 +1,206 @@
+import { clsx } from 'clsx'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { BadgeDollarSign, Calculator, ChevronDown, House, Layers, LayoutGrid, Menu, Monitor, PieChart, Sparkles, Wallet } from 'lucide-react'
+import { useAssistant } from '../lib/ai/context'
+import { NAV, type NavGroup } from '../lib/nav'
+import { GoogleG, LangSwitch, Logo, Tag, ThemeToggle, btn } from './ui'
+import { Sheet } from './controls'
+
+const linkCls = (on: boolean) =>
+  clsx('flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[13.5px] transition-colors', on ? 'text-ink' : 'text-mut hover:text-ink')
+
+function Dropdown({ group, open, setOpen }: { group: NavGroup; open: boolean; setOpen: (v: boolean) => void }) {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const ref = useRef<HTMLDivElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const active = group.items.some((i) => pathname.startsWith(i.path))
+
+  useEffect(() => {
+    if (!open) return
+    const onDoc = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, setOpen])
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => (window.clearTimeout(timer.current), setOpen(true))}
+      onMouseLeave={() => (timer.current = window.setTimeout(() => setOpen(false), 120))}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={(e) => ((e.nativeEvent as PointerEvent).pointerType === 'mouse' ? setOpen(true) : setOpen(!open))}
+        className={linkCls(open || active)}
+      >
+        {t(`nav.groups.${group.key}`)}
+        <ChevronDown size={13} strokeWidth={1.75} className={clsx('text-dim transition-transform', open && 'rotate-180')} />
+      </button>
+      <div className={clsx('absolute left-0 top-full z-50 pt-2 transition-opacity duration-100', open ? 'visible opacity-100' : 'invisible opacity-0')}>
+        <ul className="w-[300px] overflow-hidden rounded-[10px] border border-line-strong bg-surface py-1.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.5)]">
+          {group.items.map((it) => (
+            <li key={it.key}>
+              <Link to={it.path} onClick={() => setOpen(false)} className="block px-4 py-2.5 transition-colors hover:bg-surface-2">
+                <span className="flex items-center justify-between gap-3 text-[14px] text-ink">
+                  {t(`nav.items.${it.key}.t`)}
+                  {it.pro && <Tag pro>Pro</Tag>}
+                </span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-dim">{t(`nav.items.${it.key}.d`)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/** "More" on phones (and the menu on tablets): every section, settings, sign-in */
+function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  const row = 'flex min-h-[50px] items-center gap-3 px-4 text-[15.5px] active:bg-surface-2'
+  return (
+    <Sheet open={open} onClose={onClose} title={t('tabs.more')}>
+      <nav>
+        {NAV.map((g) => (
+          <div key={g.key} className="border-t border-line py-2 first:border-t-0">
+            <div className="px-4 pb-1 pt-2 text-[12px] text-dim">{t(`nav.groups.${g.key}`)}</div>
+            {g.items.map((it) => (
+              <NavLink key={it.key} to={it.path} onClick={onClose} className={({ isActive }) => clsx(row, isActive ? 'text-accent-text' : 'text-ink')}>
+                <it.icon size={18} strokeWidth={1.6} className="shrink-0 text-dim" />
+                <span className="flex-1">{t(`nav.items.${it.key}.t`)}</span>
+                {it.pro && <Tag pro>Pro</Tag>}
+              </NavLink>
+            ))}
+          </div>
+        ))}
+        <div className="border-t border-line py-2">
+          <Link to="/terminal" onClick={onClose} className={row}>
+            <Monitor size={18} strokeWidth={1.6} className="shrink-0 text-dim" />
+            <span className="flex-1">{t('nav.terminal')}</span>
+            <Tag>{t('common.soon')}</Tag>
+          </Link>
+          <Link to="/pricing" onClick={onClose} className={row}>
+            <BadgeDollarSign size={18} strokeWidth={1.6} className="shrink-0 text-dim" />
+            <span className="flex-1">{t('nav.pricing')}</span>
+          </Link>
+          <Link to="/states" onClick={onClose} className={row}>
+            <Layers size={18} strokeWidth={1.6} className="shrink-0 text-dim" />
+            <span className="flex-1">{t('st.short')}</span>
+          </Link>
+        </div>
+      </nav>
+      <div className="grid gap-3 border-t border-line px-4 pt-4">
+        <div className="flex items-center gap-2">
+          <LangSwitch full className="flex-1" />
+          <ThemeToggle className="h-10 w-10 border border-line" />
+        </div>
+        <button type="button" className={btn('secondary', 'lg', 'w-full')}>
+          <GoogleG /> {t('common.signInGoogle')}
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+/** App-style bottom tab bar on phones */
+function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const tabs: { to: string; label: string; icon: typeof House }[] = [
+    { to: '/', label: t('tabs.home'), icon: House },
+    { to: '/calculator', label: t('tabs.calc'), icon: Calculator },
+    { to: '/demo', label: t('tabs.demo'), icon: Wallet },
+    { to: '/portfolio', label: t('tabs.portfolio'), icon: PieChart },
+  ]
+  const inTabs = tabs.some((x) => x.to === pathname)
+  const item = (on: boolean) => clsx('flex flex-1 flex-col items-center justify-center gap-1 pt-2 text-[10.5px] leading-none transition-colors', on ? 'text-accent-text' : 'text-dim')
+  return (
+    <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <div className="flex h-[58px] items-stretch">
+        {tabs.map((x) => {
+          const on = pathname === x.to && !moreOpen
+          return (
+            <Link key={x.to} to={x.to} className={item(on)} aria-current={on ? 'page' : undefined}>
+              <x.icon size={21} strokeWidth={on ? 2 : 1.6} />
+              {x.label}
+            </Link>
+          )
+        })}
+        <button type="button" onClick={onMore} className={item(moreOpen || !inTabs)} aria-expanded={moreOpen}>
+          <LayoutGrid size={21} strokeWidth={moreOpen || !inTabs ? 2 : 1.6} />
+          {t('tabs.more')}
+        </button>
+      </div>
+    </nav>
+  )
+}
+
+export default function Header() {
+  const { t } = useTranslation()
+  const ai = useAssistant()
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [more, setMore] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    setOpenKey(null)
+    setMore(false)
+  }, [pathname])
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="wrap flex h-12 items-center gap-6 md:h-14">
+          <Logo />
+          <nav aria-label="Main" className="hidden items-center lg:flex">
+            {NAV.map((g) => (
+              <Dropdown key={g.key} group={g} open={openKey === g.key} setOpen={(v) => setOpenKey((k) => (v ? g.key : k === g.key ? null : k))} />
+            ))}
+            <NavLink to="/terminal" className={({ isActive }) => linkCls(isActive)}>
+              {t('nav.terminal')}
+            </NavLink>
+            <NavLink to="/pricing" className={({ isActive }) => linkCls(isActive)}>
+              {t('nav.pricing')}
+            </NavLink>
+          </nav>
+          <div className="ml-auto flex items-center gap-1">
+            <button type="button" onClick={ai.open} aria-label={t('ai.short')} title={t('ai.short')} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-mut transition-colors hover:text-ink max-md:w-9 max-md:justify-center">
+              <Sparkles size={15} strokeWidth={1.75} className="text-accent-text" />
+              <span className="max-md:hidden">{t('ai.short')}</span>
+            </button>
+            <LangSwitch className="max-md:hidden" />
+            <ThemeToggle />
+            <button type="button" className={btn('ghost', 'sm', 'max-md:hidden')}>
+              {t('common.signIn')}
+            </button>
+            <Link to="/calculator" className={btn('primary', 'sm', 'ml-1 max-md:hidden')}>
+              {t('common.openCalc')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMore(true)}
+              aria-label={t('common.menu')}
+              aria-expanded={more}
+              className="-mr-2 hidden h-11 w-11 place-items-center text-ink md:grid lg:hidden"
+            >
+              <Menu size={20} strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+      </header>
+      <TabBar onMore={() => setMore(true)} moreOpen={more} />
+      <MoreSheet open={more} onClose={() => setMore(false)} />
+    </>
+  )
+}
