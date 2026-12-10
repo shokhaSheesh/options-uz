@@ -1862,6 +1862,46 @@ const en: Dict = {
     fillAt: 'Price ${{v}} per share, {{tot}} per contract set',
     cancel: 'Cancel', addTrade: 'Add trade',
   },
+  tp: {
+    title: 'Every check before an options trade, in one place.',
+    lead: 'Find the idea, check the company and test the trade before you risk money. Terminal Pro brings the research tools together and links them by stock.',
+    cta: 'Get Pro', seeTools: 'See all tools',
+    price: 'From ${{v}} a month on the yearly plan. Cancel any time.',
+    free: 'Free',
+    prev: {
+      title: 'Try it on one stock', lead: 'Pick a stock and see what each tool says about it. Tap a box to open the full view.',
+      stock: 'Stock', open: 'Open',
+      inDays: 'Next report, days left: {{v}}', reported: 'Report date', beta: 'Moves vs market: {{v}}×',
+      yoy: 'Last quarter sales, {{v}} vs a year ago', revenue: 'Last quarter sales',
+      funds: 'Owned by big funds: {{v}} funds', flow: 'Options money today, unusual trades: {{v}}',
+    },
+    toolsTitle: 'What is inside',
+    toolsLead: 'Eight tools for the three jobs of a trade. Risk and What If stay free for everyone.',
+    g: {
+      find: { t: 'Find an idea', d: 'Where something is about to happen.' },
+      check: { t: 'Check the stock', d: 'How risky it is and who stands behind it.' },
+      test: { t: 'Test the trade', d: 'How it would have done, and what could happen next.' },
+    },
+    d: {
+      earnings: 'Companies reporting soon, checked against clear rules, with the expected move and ready trade ideas.',
+      scanners: 'Large and unusual options trades, dark pool prints and insider buying, as they happen.',
+      risk: 'How much the stock swings next to the market, its worst falls and how it moved on past reports.',
+      financials: 'Sales, profit, cash and debt for 5 years, in charts and plain tables.',
+      institutions: 'Which funds own the stock and who bought or sold last quarter, from 13F filings.',
+      historical: 'Open a strategy on any past date and see how it would have ended.',
+      backtest: 'Test a set of rules on years of data and see wins, losses and the worst stretch.',
+      whatif: 'Move time, price and volatility step by step and adjust like in real life.',
+    },
+    faqTitle: 'Questions',
+    faq: {
+      try: { q: 'Can I try before paying?', a: 'Yes. Risk, What If and the calculator are free, and each Pro tool shows a sample so you can see what you get.' },
+      data: { q: 'Where does the data come from?', a: 'Prices and options come from US exchanges, company numbers from official reports, fund holdings from 13F filings. Pro prices are live; free prices are 15 minutes late.' },
+      cancel: { q: 'Can I cancel?', a: 'Any time, in your profile. Pro stays on until the end of the period you paid for.' },
+      phone: { q: 'Does it work on a phone?', a: 'Yes. Every tool works on a phone; the widest tables scroll sideways.' },
+    },
+    endTitle: 'Open every tool',
+    endLead: 'From ${{v}} a month on the yearly plan.',
+  },
 }
 
 export default en

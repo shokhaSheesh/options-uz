@@ -1860,6 +1860,46 @@ const uz = {
     fillAt: 'Narx aksiya uchun ${{v}}, kontraktlar toʻplami uchun {{tot}}',
     cancel: 'Bekor qilish', addTrade: 'Qoʻshish',
   },
+  tp: {
+    title: 'Opsion bitimi oldidan barcha tekshiruvlar — bir joyda.',
+    lead: 'Pul tikishdan oldin gʻoyani toping, kompaniyani tekshiring va bitimni sinab koʻring. Terminal Pro tahlil vositalarini bir joyga yigʻadi va ularni aksiya boʻyicha bogʻlaydi.',
+    cta: 'Pro olish', seeTools: 'Barcha vositalar',
+    price: 'Yillik tarifda oyiga ${{v}} dan. Istalgan vaqtda bekor qilish mumkin.',
+    free: 'Bepul',
+    prev: {
+      title: 'Bitta aksiyada sinab koʻring', lead: 'Aksiyani tanlang va har bir vosita u haqida nima deyishini koʻring. Toʻliq ochish uchun blokni bosing.',
+      stock: 'Aksiya', open: 'Ochish',
+      inDays: 'Hisobotgacha qolgan kun: {{v}}', reported: 'Hisobot sanasi', beta: 'Bozorga nisbatan harakat: {{v}}×',
+      yoy: 'Choraklik savdo, oʻtgan yilga nisbatan {{v}}', revenue: 'Choraklik savdo',
+      funds: 'Yirik fondlarda, fondlar soni: {{v}}', flow: 'Bugun opsionlardagi pul, gʻayrioddiy bitimlar: {{v}}',
+    },
+    toolsTitle: 'Ichida nima bor',
+    toolsLead: 'Bitimning uch bosqichi uchun sakkizta vosita. «Risk» va What If hamma uchun bepul qoladi.',
+    g: {
+      find: { t: 'Gʻoya topish', d: 'Qayerda tez orada nimadir yuz beradi.' },
+      check: { t: 'Aksiyani tekshirish', d: 'U qanchalik xavfli va ortida kim turibdi.' },
+      test: { t: 'Bitimni sinash', d: 'U qanday natija bergan boʻlardi va keyin nima boʻlishi mumkin.' },
+    },
+    d: {
+      earnings: 'Tez orada hisobot beradigan kompaniyalar, aniq qoidalar boʻyicha tekshirilgan, kutilayotgan harakat va tayyor gʻoyalar bilan.',
+      scanners: 'Yirik va gʻayrioddiy opsion bitimlari, dark pool savdolari va insayderlar xaridi — sodir boʻlishi bilan.',
+      risk: 'Aksiya bozorga nisbatan qanchalik tebranadi, eng chuqur tushishlari va oʻtgan hisobotlardagi harakati.',
+      financials: '5 yillik savdo, foyda, pul va qarz — grafiklar va oddiy jadvallarda.',
+      institutions: 'Aksiyaga qaysi fondlar egalik qiladi va oʻtgan chorakda kim sotib oldi yoki sotdi, 13F hisobotlari asosida.',
+      historical: 'Strategiyani istalgan oʻtgan sanada oching va qanday tugaganini koʻring.',
+      backtest: 'Qoidalar toʻplamini yillik maʼlumotlarda sinang: foydali, zarar bitimlar va eng yomon davr.',
+      whatif: 'Vaqt, narx va volatillikni qadam-baqadam suring va pozitsiyani hayotdagidek tuzating.',
+    },
+    faqTitle: 'Savollar',
+    faq: {
+      try: { q: 'Toʻlashdan oldin sinab koʻrsa boʻladimi?', a: 'Ha. «Risk», What If va kalkulyator bepul, har bir Pro vosita esa namuna koʻrsatadi — nima olishingizni koʻrasiz.' },
+      data: { q: 'Maʼlumotlar qayerdan olinadi?', a: 'Narxlar va opsionlar — AQSh birjalaridan, kompaniya koʻrsatkichlari — rasmiy hisobotlardan, fondlar pozitsiyalari — 13F hisobotlaridan. Pro’da narxlar real vaqtda, bepul tarifda 15 daqiqa kechikadi.' },
+      cancel: { q: 'Bekor qilsa boʻladimi?', a: 'Istalgan vaqtda, profilda. Pro toʻlangan davr oxirigacha ishlaydi.' },
+      phone: { q: 'Telefonda ishlaydimi?', a: 'Ha. Barcha vositalar telefonda ishlaydi; eng keng jadvallar yonga suriladi.' },
+    },
+    endTitle: 'Barcha vositalarni oching',
+    endLead: 'Yillik tarifda oyiga ${{v}} dan.',
+  },
 }
 
 export default uz

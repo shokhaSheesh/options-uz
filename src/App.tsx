@@ -21,6 +21,7 @@ import Risk from './pages/risk/Risk'
 import WhatIf from './pages/whatif/WhatIf'
 import Financials from './pages/financials/Financials'
 import Institutions from './pages/institutions/Institutions'
+import Terminal from './pages/terminal/Terminal'
 
 function ScrollTop() {
   const { pathname, hash } = useLocation()
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="/financials/:tk" element={<Financials />} />
             <Route path="/institutions" element={<Institutions />} />
             <Route path="/institutions/:tk" element={<Institutions />} />
+            <Route path="/terminal" element={<Terminal />} />
             <Route path="/backtest" element={<Backtest />} />
             <Route path="/states" element={<States />} />
             <Route path="*" element={<Placeholder />} />
