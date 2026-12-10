@@ -1902,6 +1902,13 @@ const en: Dict = {
     endTitle: 'Open every tool',
     endLead: 'From ${{v}} a month on the yearly plan.',
   },
+  font: {
+    title: 'Font',
+    sample: 'See the result first',
+    editorial: { t: 'Editorial', d: 'Serif headings, calm' },
+    modern: { t: 'Modern', d: 'Clean sans, app-like' },
+    technical: { t: 'Technical', d: 'Precise, terminal feel' },
+  },
 }
 
 export default en

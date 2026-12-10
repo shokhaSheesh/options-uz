@@ -1900,6 +1900,13 @@ const uz = {
     endTitle: 'Barcha vositalarni oching',
     endLead: 'Yillik tarifda oyiga ${{v}} dan.',
   },
+  font: {
+    title: 'Shrift',
+    sample: 'Avval natijani koʻring',
+    editorial: { t: 'Jurnal', d: 'Serifli sarlavhalar, sokin' },
+    modern: { t: 'Zamonaviy', d: 'Toza, ilovadek' },
+    technical: { t: 'Texnik', d: 'Aniq, terminaldek' },
+  },
 }
 
 export default uz

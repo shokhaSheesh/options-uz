@@ -14,6 +14,12 @@
         var t = localStorage.getItem('ouz_theme');
         if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
+        var f = localStorage.getItem('ouz_font');
+        var fh = { modern: 'Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500', technical: 'Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500' }[f];
+        if (fh) {
+          document.documentElement.dataset.font = f;
+          document.write('<link rel="stylesheet" data-font="' + f + '" href="https://fonts.googleapis.com/css2?display=swap&family=' + fh + '">');
+        }
       } catch (e) {}
     </script>
   </head>

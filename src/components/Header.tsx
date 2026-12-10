@@ -6,6 +6,7 @@ import { BadgeDollarSign, Calculator, ChevronDown, House, Layers, LayoutGrid, Me
 import { useAssistant } from '../lib/ai/context'
 import { NAV, type NavGroup } from '../lib/nav'
 import { GoogleG, LangSwitch, Logo, Tag, ThemeToggle, btn } from './ui'
+import { FontSwitch } from './FontSwitch'
 import { Sheet } from './controls'
 
 const linkCls = (on: boolean) =>
@@ -180,6 +181,7 @@ export default function Header() {
               <span className="max-md:hidden">{t('ai.short')}</span>
             </button>
             <LangSwitch className="max-md:hidden" />
+            <FontSwitch />
             <ThemeToggle />
             <button type="button" className={btn('ghost', 'sm', 'max-md:hidden')}>
               {t('common.signIn')}

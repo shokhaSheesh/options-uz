@@ -71,9 +71,32 @@
   --color-neg: var(--neg);
   --color-neg-soft: var(--neg-soft);
   --color-info: var(--info);
-  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--ff-sans);
+  --font-serif: var(--ff-display);
+  --font-mono: var(--ff-mono);
+}
+
+/* Font presets, switched with data-font on <html> (see src/lib/fonts.ts) */
+:root {
+  --ff-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --ff-display: "Source Serif 4", ui-serif, Georgia, serif;
+  --ff-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+}
+:root[data-font="modern"] {
+  --ff-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ff-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ff-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --display-weight: 600;
+  --display-tracking: -0.035em;
+}
+:root[data-font="technical"] {
+  --ff-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --ff-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --ff-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
 }
 
 @layer base {
@@ -106,10 +129,10 @@
   }
   /* Editorial display type: serif, regular weight, optical size for large sizes */
   .display {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--ff-display);
+    font-weight: var(--display-weight);
     font-optical-sizing: auto;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--display-tracking);
     @apply text-ink;
   }
   /* Small monospaced label (used sparingly: data labels, tags) */
@@ -117,7 +140,7 @@
     @apply font-mono text-[11.5px] uppercase tracking-[0.06em] text-dim;
   }
   .num {
-    font-family: var(--font-mono);
+    font-family: var(--ff-mono);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
