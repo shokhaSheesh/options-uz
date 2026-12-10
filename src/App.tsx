@@ -18,6 +18,8 @@ import Scanners from './pages/scanners/Scanners'
 import Journal from './pages/journal/Journal'
 import Profile from './pages/journal/Profile'
 import Risk from './pages/risk/Risk'
+import Financials from './pages/financials/Financials'
+import Institutions from './pages/institutions/Institutions'
 
 function ScrollTop() {
   const { pathname, hash } = useLocation()
@@ -67,6 +69,10 @@ export default function App() {
             <Route path="/journal/:handle" element={<Profile />} />
             <Route path="/risk" element={<Risk />} />
             <Route path="/risk/:tk" element={<Risk />} />
+            <Route path="/financials" element={<Financials />} />
+            <Route path="/financials/:tk" element={<Financials />} />
+            <Route path="/institutions" element={<Institutions />} />
+            <Route path="/institutions/:tk" element={<Institutions />} />
             <Route path="/backtest" element={<Backtest />} />
             <Route path="/states" element={<States />} />
             <Route path="*" element={<Placeholder />} />

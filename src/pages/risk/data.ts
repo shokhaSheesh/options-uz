@@ -5,6 +5,7 @@
    Replace history() with the Worker's /api/risk/{T} series when the backend is wired. */
 import { EXPIRIES, RATE, TICKERS, TODAY, getTicker, quote, roundK, strikeStep } from '../../lib/market'
 import { ITEMS } from '../earnings/data'
+import { COMPANIES, nextReport } from '../financials/data'
 
 export const TD = 252
 export const PERIODS = { '1Y': 252, '3Y': 756, '5Y': 1260 } as const
@@ -98,7 +99,7 @@ function calendar(tk: string): { next: EarnDate; past: EarnDate[] } | null {
   const it = ITEMS.find((x) => x.tk === tk)
   const r = rng(hash(tk + ':earn'))
   const when: When = it && it.when !== 'unknown' ? it.when : AFTER_CLOSE.has(tk) ? 'amc' : r() < 0.3 ? 'bmo' : 'amc'
-  const next = it ? it.date : weekday(addDays(TODAY_STR, 18 + Math.floor(r() * 60)))
+  const next = it ? it.date : COMPANIES.includes(tk) ? weekday(nextReport(tk)) : weekday(addDays(TODAY_STR, 18 + Math.floor(r() * 60)))
   const past: EarnDate[] = []
   for (let k = 1; k <= 20; k++) {
     const d = weekday(addDays(next, -91 * k + Math.floor(r() * 7) - 3))
