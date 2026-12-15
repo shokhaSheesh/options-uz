@@ -22,6 +22,8 @@ import Financials from './pages/financials/Financials'
 import Institutions from './pages/institutions/Institutions'
 import Terminal from './pages/terminal/Terminal'
 import Academy from './pages/academy/Academy'
+import Login from './pages/auth/Login'
+import ProfilePage from './pages/auth/Profile'
 import LessonPage, { CourseRedirect } from './pages/academy/Lesson'
 
 /** Portfolio now lives inside Demo savdo; old links (and their tabs) still land in the right place */
@@ -69,6 +71,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/academy" element={<Academy />} />
             <Route path="/academy/:course" element={<CourseRedirect />} />
             <Route path="/academy/:course/:item" element={<LessonPage />} />

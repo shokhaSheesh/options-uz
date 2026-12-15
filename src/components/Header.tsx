@@ -2,12 +2,14 @@ import { clsx } from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BadgeDollarSign, Calculator, ChevronDown, GraduationCap, House, Layers, LayoutGrid, Menu, Monitor, Sparkles, Wallet } from 'lucide-react'
+import { BadgeDollarSign, Bell, Calculator, ChevronDown, CreditCard, GraduationCap, House, Layers, LayoutGrid, LogOut, Menu, Monitor, Settings, Shield, Sparkles, UserRound, Wallet } from 'lucide-react'
 import { useAssistant } from '../lib/ai/context'
 import { NAV, TERMINAL_TOOLS, TOP_ITEMS } from '../lib/nav'
-import { GoogleG, LangSwitch, Logo, Tag, ThemeToggle, btn } from './ui'
+import { LangSwitch, Logo, Tag, ThemeToggle, btn } from './ui'
 import { FontSwitch } from './FontSwitch'
 import { Sheet } from './controls'
+import { initials, useAuth } from '../lib/auth'
+import { usePlan } from '../lib/plan'
 
 const linkCls = (on: boolean) =>
   clsx('flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[13.5px] transition-colors', on ? 'text-ink' : 'text-mut hover:text-ink')
@@ -78,6 +80,7 @@ function TerminalMenu({ open, setOpen }: { open: boolean; setOpen: (v: boolean) 
 /** "More" on phones (and the menu on tablets): every section, settings, sign-in */
 function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const row = 'flex min-h-[50px] items-center gap-3 px-4 text-[15.5px] active:bg-surface-2'
   return (
     <Sheet open={open} onClose={onClose} title={t('tabs.more')}>
@@ -117,9 +120,15 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           <LangSwitch full className="flex-1" />
           <ThemeToggle className="h-10 w-10 border border-line" />
         </div>
-        <button type="button" className={btn('secondary', 'lg', 'w-full')}>
-          <GoogleG /> {t('common.signInGoogle')}
-        </button>
+        {user ? (
+          <Link to="/profile" onClick={onClose} className={btn('secondary', 'lg', 'w-full')}>
+            <UserRound size={16} strokeWidth={1.75} /> {t('me.myProfile')}
+          </Link>
+        ) : (
+          <Link to="/login" onClick={onClose} className={btn('primary', 'lg', 'w-full')}>
+            {t('common.signIn')}
+          </Link>
+        )}
       </div>
     </Sheet>
   )
@@ -159,6 +168,59 @@ function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean })
   )
 }
 
+/** Signed in: avatar with the account menu. Signed out: a link to /login */
+function AccountMenu() {
+  const { t } = useTranslation()
+  const { user, signOut } = useAuth()
+  const { pro } = usePlan()
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', out)
+    document.addEventListener('keydown', esc)
+    return () => (document.removeEventListener('mousedown', out), document.removeEventListener('keydown', esc))
+  }, [open])
+  if (!user)
+    return (
+      <Link to={`/login${pathname !== '/' && pathname !== '/login' ? `?next=${encodeURIComponent(pathname)}` : ''}`} className={btn('ghost', 'sm', 'max-md:hidden')}>
+        {t('common.signIn')}
+      </Link>
+    )
+  const item = 'flex items-center gap-2.5 px-3 py-2 text-[13.5px] text-ink hover:bg-surface-2'
+  return (
+    <div ref={ref} className="relative max-md:hidden">
+      <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} aria-haspopup="menu" aria-label={t('me.menu')} className="grid size-8 place-items-center rounded-full bg-accent-soft text-[12px] font-medium text-accent-text ring-offset-2 ring-offset-bg hover:ring-2 hover:ring-line-strong">
+        {initials(user)}
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-10 z-50 w-[240px] overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-lg">
+          <div className="border-b border-line px-3 pb-2.5 pt-1.5">
+            <p className="truncate text-[14px] font-medium">{user.name || user.email}</p>
+            <p className="mt-0.5 flex items-center gap-2 text-[12px] text-dim">
+              {user.admin ? t('me.roles.admin') : pro ? <Tag pro>{t('me.roles.student')}</Tag> : t('me.plan.free')}
+            </p>
+          </div>
+          <div className="py-1">
+            <Link role="menuitem" to="/profile" className={item}><UserRound size={15} strokeWidth={1.75} className="text-dim" />{t('me.tabs.overview')}</Link>
+            <Link role="menuitem" to="/profile?tab=plan" className={item}><CreditCard size={15} strokeWidth={1.75} className="text-dim" />{t('me.tabs.plan')}</Link>
+            <Link role="menuitem" to="/profile?tab=alerts" className={item}><Bell size={15} strokeWidth={1.75} className="text-dim" />{t('me.tabs.alerts')}</Link>
+            <Link role="menuitem" to="/profile?tab=settings" className={item}><Settings size={15} strokeWidth={1.75} className="text-dim" />{t('me.tabs.settings')}</Link>
+            {user.admin && <Link role="menuitem" to="/admin" className={item}><Shield size={15} strokeWidth={1.75} className="text-dim" />{t('me.admin')}</Link>}
+          </div>
+          <button type="button" role="menuitem" onClick={() => (signOut(), setOpen(false))} className={clsx(item, 'w-full border-t border-line pt-2.5 text-mut')}>
+            <LogOut size={15} strokeWidth={1.75} className="text-dim" />{t('me.signOut')}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Header() {
   const { t } = useTranslation()
   const ai = useAssistant()
@@ -194,9 +256,7 @@ export default function Header() {
             <LangSwitch className="max-md:hidden" />
             <FontSwitch />
             <ThemeToggle />
-            <button type="button" className={btn('ghost', 'sm', 'max-md:hidden')}>
-              {t('common.signIn')}
-            </button>
+            <AccountMenu />
             <button
               type="button"
               onClick={() => setMore(true)}

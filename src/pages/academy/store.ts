@@ -1,5 +1,6 @@
 /* Academy progress, kept in the browser for the prototype (moves to the LMS backend later). */
 import { useCallback, useEffect, useState } from 'react'
+import { usePlan } from '../../lib/plan'
 import { COURSES, PASS, WATCHED, courseOf, itemsOf, type Course, type Item } from './data'
 
 export type Role = 'visitor' | 'student'
@@ -16,7 +17,6 @@ export type Progress = {
   last?: { c: string; i: string }
 }
 const KEY = 'ouz_academy_v1'
-const ROLE = 'ouz_role'
 const EVT = 'ouz-academy'
 const empty = (): Progress => ({ watch: {}, quiz: {}, test: {}, hw: {} })
 
@@ -30,9 +30,11 @@ function read(): Progress {
 
 export function useAcademy() {
   const [p, setP] = useState<Progress>(read)
-  const [role, setRoleRaw] = useState<Role>(() => (localStorage.getItem(ROLE) === 'visitor' ? 'visitor' : 'student'))
+  // student = paid subscription (client notes), so the role is the plan switch
+  const { pro, setPro } = usePlan()
+  const role: Role = pro ? 'student' : 'visitor'
   useEffect(() => {
-    const on = () => (setP(read()), setRoleRaw(localStorage.getItem(ROLE) === 'visitor' ? 'visitor' : 'student'))
+    const on = () => setP(read())
     window.addEventListener(EVT, on)
     window.addEventListener('storage', on)
     return () => (window.removeEventListener(EVT, on), window.removeEventListener('storage', on))
@@ -43,7 +45,7 @@ export function useAcademy() {
     localStorage.setItem(KEY, JSON.stringify(x))
     window.dispatchEvent(new Event(EVT))
   }, [])
-  const setRole = (r: Role) => (localStorage.setItem(ROLE, r), window.dispatchEvent(new Event(EVT)))
+  const setRole = (r: Role) => setPro(r === 'student')
   const reset = () => (localStorage.removeItem(KEY), window.dispatchEvent(new Event(EVT)))
   return { p, role, setRole, update, reset }
 }
