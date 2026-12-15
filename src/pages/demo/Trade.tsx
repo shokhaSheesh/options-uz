@@ -8,10 +8,13 @@ import { POPULAR, findTickers, fmtDate, getTicker } from '../../lib/market'
 import { MULT, checkOpen, labelFor, netPrice, type Account, type Msg, type OLeg, type OrderKind } from './core'
 import { DEMO_TICKET, QUICK, QUICK_VIEW, chainStrikes, daysLeft, liveExpiries, prevClose, quickLegs, spotAt, type QuickId, type useDemo } from './live'
 import { Card, LegLine, MiniPayoff, pct, setCost, tone, usd } from './bits'
+import DatePicker, { fmtDay } from '../../components/DatePicker'
+import { FIRST, TODAY_STR, addDays, midOn, tradingDay } from '../historical/hist'
 
 type Demo = ReturnType<typeof useDemo>
-type Ticket = { legs: OLeg[]; mult: number; kind: OrderKind; limit: number | null; note: string }
-const EMPTY: Ticket = { legs: [], mult: 1, kind: 'market', limit: null, note: '' }
+/** from: null = open now; a date = a trade entered after the fact, priced on that day */
+type Ticket = { legs: OLeg[]; mult: number; kind: OrderKind; limit: number | null; note: string; from: string | null }
+const EMPTY: Ticket = { legs: [], mult: 1, kind: 'market', limit: null, note: '', from: null }
 const VIEW_ICON = { up: TrendingUp, down: TrendingDown, flat: MoveHorizontal, move: Activity }
 
 export default function Trade({ d, first }: { d: Demo; first: boolean }) {
@@ -346,7 +349,10 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
   const S = d.ctx.spotOf(tk)
   const exps = liveExpiries(d.now)
   const ks = chainStrikes(tk)
-  const chk = useMemo(() => (legs.length ? checkOpen(acct, { tk, legs, mult: ticket.mult, kind: ticket.kind, limit: ticket.limit }, d.ctx) : null), [acct, tk, legs, ticket.mult, ticket.kind, ticket.limit, d.ctx])
+  const day = ticket.from ? tradingDay(tk, ticket.from) : null
+  const past = useMemo(() => (day ? { day, px: legs.map((l) => +midOn(tk, l, day).toFixed(2)) } : undefined), [day, tk, legs])
+  const kind = past ? 'market' : ticket.kind
+  const chk = useMemo(() => (legs.length ? checkOpen(acct, { tk, legs, mult: ticket.mult, kind, limit: ticket.limit, past }, d.ctx) : null), [acct, tk, legs, ticket.mult, kind, ticket.limit, past, d.ctx])
   const upd = (i: number, p: Partial<OLeg>) => setTicket((x) => ({ ...x, legs: x.legs.map((l, j) => (j === i ? { ...l, ...p } : l)) }))
   const addLeg = (type: 'C' | 'P' | 'S') =>
     setTicket((x) => ({
@@ -410,7 +416,9 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
                   <Select label={t('demo.strike')} value={l.K} onChange={(v) => upd(i, { K: v })} options={ks.filter((k) => Math.abs(k / S - 1) < 0.3).map((k) => ({ value: k, label: <span className="num">{k}</span> }))} className="w-[96px]" />
                   <Select label={t('demo.expiry')} value={l.exp} onChange={(v) => upd(i, { exp: v })} options={exps.slice(0, 12).map((e) => ({ value: e.date, label: fmtDate(e.date, lang), hint: t('demo.daysShort', { n: daysLeft(e.date, d.now) }) }))} className="min-w-0 flex-1" />
                   <span className="num shrink-0 text-right text-[12px] leading-tight text-mut">
-                    {q ? (
+                    {past ? (
+                      <span className="text-ink">{past.px[i].toFixed(2)}</span>
+                    ) : q ? (
                       <>
                         <span className="text-neg">{q.bid.toFixed(2)}</span> / <span className="text-pos">{q.ask.toFixed(2)}</span>
                       </>
@@ -434,7 +442,25 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
           <span className="flex items-center gap-1.5 text-[13px] text-mut">{t('demo.sets')}<InfoTip text={t('demo.setsTip')} align="left" /></span>
           <Stepper label={t('demo.sets')} value={ticket.mult} min={1} max={100} onChange={(v) => setTicket((x) => ({ ...x, mult: v }))} className="w-[110px]" />
         </div>
-        {!hasStock && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-1.5 text-[13px] text-mut">{t('demo.when')}<InfoTip text={t('demo.whenTip')} align="left" /></span>
+          <Segmented
+            label={t('demo.when')}
+            value={ticket.from ? 'past' : 'now'}
+            onChange={(v) => setTicket((x) => ({ ...x, from: v === 'past' ? tradingDay(tk, addDays(TODAY_STR, -30)) : null }))}
+            options={[{ value: 'now', label: t('demo.now') }, { value: 'past', label: t('demo.earlier') }]}
+          />
+        </div>
+        {ticket.from && (
+          <div className="grid gap-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-mut">{t('demo.openedOn')}</span>
+              <DatePicker label={t('demo.openedOn')} value={ticket.from} min={FIRST} max={addDays(TODAY_STR, -1)} onChange={(v) => setTicket((x) => ({ ...x, from: v }))} className="w-[170px]" />
+            </div>
+            <p className="text-[12px] leading-snug text-dim">{t('demo.pastNote', { d: fmtDay(day!, lang), s: '$' + midOn(tk, { type: 'S', K: 0, exp: '' }, day!).toFixed(2) })}</p>
+          </div>
+        )}
+        {!hasStock && !ticket.from && (
           <div className="flex items-center justify-between gap-3">
             <span className="flex items-center gap-1.5 text-[13px] text-mut">{t('demo.orderType')}<InfoTip text={t('demo.orderTypeTip')} align="left" /></span>
             <Segmented
@@ -445,20 +471,20 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
             />
           </div>
         )}
-        {ticket.kind === 'limit' && !hasStock && (
+        {kind === 'limit' && !hasStock && (
           <div className="flex items-center justify-between gap-3">
             <span className="text-[13px] text-mut">{(ticket.limit ?? net ?? 0) >= 0 ? t('demo.payAtMost') : t('demo.getAtLeast')}</span>
             <Stepper label={t('demo.limit')} value={Math.abs(ticket.limit ?? 0)} min={0} step={0.05} format={(v) => '$' + v.toFixed(2)} onChange={(v) => setTicket((x) => ({ ...x, limit: (net != null && net < 0 ? -1 : 1) * v }))} className="w-[130px]" />
           </div>
         )}
-        {ticket.kind === 'limit' && net != null && <p className="-mt-1 text-[12px] text-dim">{t('demo.limitNow', { v: '$' + Math.abs(net).toFixed(2) })}</p>}
+        {kind === 'limit' && net != null && <p className="-mt-1 text-[12px] text-dim">{t('demo.limitNow', { v: '$' + Math.abs(net).toFixed(2) })}</p>}
       </div>
 
       {/* outcome */}
       {chk && (
         <div className="border-t border-line">
           <dl className="grid grid-cols-2 [&>div]:border-line [&>div:nth-child(2n)]:border-l [&>div:nth-child(n+3)]:border-t">
-            <Fig label={debit ? t('demo.youPay') : t('demo.youGet')} value={total != null ? usd(total) : '—'} sub={t('demo.plusComm', { v: usd(chk.comm) })} />
+            <Fig label={past ? (debit ? t('demo.youPaid') : t('demo.youGot')) : debit ? t('demo.youPay') : t('demo.youGet')} value={total != null ? usd(total) : '—'} sub={t('demo.plusComm', { v: usd(chk.comm) })} />
             <Fig label={t('demo.maxLoss')} value={rp ? (isFinite(rp.maxLoss) ? usd(-rp.maxLoss) : '∞') : '—'} cls="text-neg" />
             <Fig label={t('demo.maxProfit')} value={rp ? (isFinite(rp.maxProfit) ? usd(rp.maxProfit) : t('calc.stats.unlimited')) : '—'} cls="text-pos" />
             <Fig label={t('demo.breakeven')} value={rp && rp.breakevens.length ? rp.breakevens.slice(0, 2).map((b) => '$' + b.toFixed(2)).join(' · ') : '—'} />
@@ -495,7 +521,8 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
         ) : (
           <div className="fade-in rounded-lg border border-accent/50 bg-accent-soft/60 p-3.5">
             <p className="text-[14px] leading-snug">
-              {t(ticket.kind === 'market' ? (debit ? 'demo.confirm.mktPay' : 'demo.confirm.mktGet') : debit ? 'demo.confirm.limPay' : 'demo.confirm.limGet', {
+              {t(past ? (debit ? 'demo.confirm.pastPay' : 'demo.confirm.pastGet') : kind === 'market' ? (debit ? 'demo.confirm.mktPay' : 'demo.confirm.mktGet') : debit ? 'demo.confirm.limPay' : 'demo.confirm.limGet', {
+                d: day ? fmtDay(day, lang) : '',
                 n: ticket.mult,
                 name: t(`demo.names.${label}`),
                 tk,
@@ -509,12 +536,12 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
               <button
                 type="button"
                 onClick={() => {
-                  d.place({ tk, legs, mult: ticket.mult, kind: hasStock ? 'market' : ticket.kind, limit: ticket.kind === 'limit' ? ticket.limit : null, note: ticket.note.trim(), label })
+                  d.place({ tk, legs, mult: ticket.mult, kind: hasStock ? 'market' : kind, limit: kind === 'limit' ? ticket.limit : null, note: ticket.note.trim(), label, ...(past ? { past } : {}) })
                   onPlaced()
                 }}
                 className={btn('primary', 'md', 'flex-1')}
               >
-                {t('demo.place')}
+                {past ? t('demo.placePast') : t('demo.place')}
               </button>
               <button type="button" onClick={() => setReview(false)} className={btn('secondary', 'md')}>{t('demo.edit')}</button>
             </div>

@@ -31,6 +31,8 @@ export type Order = {
   filledAt?: string
   fillPx?: number
   comm?: number
+  /** entered after the fact: the day it was opened and the per-leg price that day */
+  past?: { day: string; px: number[] }
 }
 export type Hist = {
   id: string
@@ -289,18 +291,19 @@ export type Check = {
   rp: ReturnType<typeof riskProfile>
   plan: Plan
 }
-export function checkOpen(a: Account, o: Pick<Order, 'tk' | 'legs' | 'mult' | 'kind' | 'limit'>, ctx: Ctx): Check {
+export function checkOpen(a: Account, o: Pick<Order, 'tk' | 'legs' | 'mult' | 'kind' | 'limit' | 'past'>, ctx: Ctx): Check {
   const errors: Msg[] = []
   const warnings: Msg[] = []
   const info: Msg[] = []
   const legs = o.legs.map((l) => ({ ...l, qty: l.qty * o.mult }))
-  const plan = planOpen(a, o, ctx)
+  const plan0 = planOpen(a, o, ctx)
+  const plan: Plan = o.past && plan0.kind !== 'error' ? { kind: 'new' } : plan0
   if (plan.kind === 'error') errors.push(plan.msg)
   if (!legs.length) errors.push({ k: 'noLegs' })
   const spot = ctx.spotOf(o.tk)
-  const net = netPrice(o.tk, o.legs, ctx)
+  const net = o.past ? o.legs.reduce((s, l, i) => s + (l.qty * o.past!.px[i] * legMult(l)) / MULT, 0) : netPrice(o.tk, o.legs, ctx)
   if (net == null) errors.push({ k: 'noQuote' })
-  const px = o.kind === 'limit' && ok(o.limit) ? o.limit : net
+  const px = !o.past && o.kind === 'limit' && ok(o.limit) ? o.limit : net
   const cash = -(px ?? 0) * MULT * o.mult
   const comm = commissionFor(o.legs, o.mult, a.commission)
   const res = plan.kind === 'close' ? 0 : plan.kind === 'add' ? plan.extra : reserve(legs, spot)
@@ -327,6 +330,7 @@ export function checkOpen(a: Account, o: Pick<Order, 'tk' | 'legs' | 'mult' | 'k
     const q = ctx.quotes(o.tk, l)
     const sp = spreadPct(q)
     const d = Math.max(0, Math.round((Date.parse(l.exp + 'T21:00:00Z') - Date.now()) / DAY))
+    if (o.past) continue
     if (sp != null && sp > 0.15) warnings.push({ k: 'wideSpread', p: { leg: ctx.name(l), p: Math.round(sp * 100) } })
     if (l.qty < 0 && q && !(q.bid > 0) && plan.kind !== 'close') warnings.push({ k: 'bidZero', p: { leg: ctx.name(l) } })
     if (d <= 7) warnings.push({ k: 'shortDte', p: { leg: ctx.name(l), d } })
@@ -339,7 +343,10 @@ export function checkOpen(a: Account, o: Pick<Order, 'tk' | 'legs' | 'mult' | 'k
 
 /** fill an opening order (mutates the account) */
 export function fillOpen(a: Account, o: Order, ctx: Ctx, now = new Date()): Group | null {
-  const plan = planOpen(a, o, ctx)
+  const plan0 = planOpen(a, o, ctx)
+  // a trade entered after the fact always becomes its own position, dated and priced on its day
+  const plan: Plan = o.past && plan0.kind !== 'error' ? { kind: 'new' } : plan0
+  if (o.past) now = new Date(o.past.day + 'T15:00:00Z')
   if (plan.kind === 'error') return null
   if (plan.kind === 'close') {
     const per = Math.abs(o.legs[0].qty) || 1
@@ -348,9 +355,9 @@ export function fillOpen(a: Account, o: Order, ctx: Ctx, now = new Date()): Grou
     Object.assign(o, { status: 'filled', filledAt: now.toISOString(), comm: h.comm })
     return a.groups.find((x) => x.id === plan.gid) ?? null
   }
-  const legPx = o.legs.map((l) => fillPx(ctx.quotes(o.tk, l), Math.sign(l.qty)) ?? 0)
+  const legPx = o.past ? [...o.past.px] : o.legs.map((l) => fillPx(ctx.quotes(o.tk, l), Math.sign(l.qty)) ?? 0)
   let net = o.legs.reduce((s, l, i) => s + (l.qty * legPx[i] * legMult(l)) / MULT, 0)
-  if (o.kind === 'limit' && ok(o.limit) && Math.abs(net - o.limit) > 1e-9) {
+  if (!o.past && o.kind === 'limit' && ok(o.limit) && Math.abs(net - o.limit) > 1e-9) {
     const diff = o.limit - net
     let bi = 0
     o.legs.forEach((l, i) => {

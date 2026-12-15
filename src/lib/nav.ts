@@ -12,9 +12,9 @@ export type NavItem = { key: NavKey; path: string; icon: LucideIcon; pro?: boole
 export type NavGroup = { key: 'main' | 'terminal'; items: NavItem[] }
 
 /**
- * Client's module list (meeting 10 Dec): Academy, Calculator, Demo trading, Terminal Pro,
- * Earnings reports, Traders journal (student rating), AI teacher (header button).
- * The other research tools live inside Terminal Pro.
+ * First release (client, meeting 10 Dec, 01:51): Academy, Calculator, Demo trading and the AI teacher
+ * (header button) up front; Terminal Pro holds the research tools, earnings reports included (01:52).
+ * Traders journal (student rating) stays reachable from More and the footer until the gamification work.
  */
 export const NAV: NavGroup[] = [
   {
@@ -23,13 +23,13 @@ export const NAV: NavGroup[] = [
       { key: 'academy', path: '/academy', icon: GraduationCap, top: true },
       { key: 'calculator', path: '/calculator', icon: Calculator, top: true },
       { key: 'demo', path: '/demo', icon: Wallet, top: true },
-      { key: 'earnings', path: '/earnings', icon: Sparkles, pro: true, exclusive: true, top: true },
-      { key: 'journal', path: '/journal', icon: Users, top: true },
+      { key: 'journal', path: '/journal', icon: Users },
     ],
   },
   {
     key: 'terminal',
     items: [
+      { key: 'earnings', path: '/earnings', icon: Sparkles, pro: true, exclusive: true },
       { key: 'scanners', path: '/scanners', icon: ScanSearch, pro: true },
       { key: 'risk', path: '/risk', icon: ShieldAlert },
       { key: 'financials', path: '/financials', icon: FileBarChart, pro: true },

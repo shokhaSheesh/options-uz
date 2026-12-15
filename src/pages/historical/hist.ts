@@ -67,6 +67,19 @@ export function tradingDay(tk: string, d: string) {
   return h.dates[h.dates.length - 1]
 }
 export const spotOn = (tk: string, d: string) => history(tk).S[history(tk).idx.get(tradingDay(tk, d))!]
+/** model mid of a contract with a fixed expiry date, as of a past day (used by Demo for trades entered after the fact) */
+export function midOn(tk: string, l: { type: HType; K: number; exp: string }, day: string) {
+  const h = history(tk)
+  const d = tradingDay(tk, day)
+  const i = h.idx.get(d)!
+  const S = h.S[i]
+  if (l.type === 'S') return S
+  const T = diffDays(d, l.exp) / 365
+  if (T <= 0) return intrinsic(l.type, S, l.K)
+  const m = Math.log(l.K / S)
+  const skew = l.type === 'P' ? Math.max(0, -m) * 0.6 : Math.max(0, m) * 0.15
+  return Math.max(0.01, price(l.type, S, l.K, T, h.iv[i] + skew, RATE / 100, isAmerican(tk)))
+}
 /** the Friday on or after opening + dte */
 export function expiryOf(open: string, dte: number) {
   let d = addDays(open, dte)

@@ -3,18 +3,24 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Sheet, usePhone } from './controls'
+import { fmtDate } from '../lib/market'
 
-const LOC: Record<string, string> = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' }
+const MONTHS: Record<string, string[]> = {
+  uz: ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'],
+  ru: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+/** Monday first */
+const WEEK: Record<string, string[]> = { uz: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'], ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] }
 const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10)
 
-export function fmtDay(d: string, lang: string) {
-  return new Date(d + 'T00:00:00Z').toLocaleDateString(LOC[lang] ?? 'en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-}
+/** "10 noy 2026": own month names, since browsers have no Uzbek ones ("2026 M11 10") */
+export const fmtDay = (d: string, lang: string) => fmtDate(d, lang, true)
 
 /** Month grid. Weekends and days outside [min, max] can't be picked. */
 function Month({ value, min, max, onPick }: { value: string; min: string; max: string; onPick: (d: string) => void }) {
   const { i18n } = useTranslation()
-  const loc = LOC[i18n.language] ?? 'en-US'
+  const lang = MONTHS[i18n.language] ? i18n.language : 'en'
   const [ym, setYm] = useState(() => {
     const d = new Date(value + 'T00:00:00Z')
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() }
@@ -22,8 +28,8 @@ function Month({ value, min, max, onPick }: { value: string; min: string; max: s
   const first = new Date(Date.UTC(ym.y, ym.m, 1))
   const lead = (first.getUTCDay() + 6) % 7 // Monday first
   const n = new Date(Date.UTC(ym.y, ym.m + 1, 0)).getUTCDate()
-  const title = first.toLocaleDateString(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const wd = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' }).slice(0, 2))
+  const title = `${MONTHS[lang][ym.m]} ${ym.y}`
+  const wd = WEEK[lang]
   const shift = (k: number) => setYm(({ y, m }) => ({ y: m + k < 0 ? y - 1 : m + k > 11 ? y + 1 : y, m: (m + k + 12) % 12 }))
   const canPrev = iso(ym.y, ym.m, 0) >= min
   const canNext = iso(ym.y, ym.m + 1, 1) <= max

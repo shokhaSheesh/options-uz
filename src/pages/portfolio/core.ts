@@ -289,7 +289,9 @@ export function hedge(s: Summary, decline: number, target: number, days: number)
   const best: Partial<Record<Hedge['kind'], Hedge>> = {}
   const better = (x: Hedge, y: Hedge) => (x.meets !== y.meets ? x.meets : x.meets ? x.cost < y.cost : x.protection > y.protection)
   for (const x of out) if (!best[x.kind] || better(x, best[x.kind]!)) best[x.kind] = x
-  const list = Object.values(best).sort((a, b) => Number(b.meets) - Number(a.meets) || a.cost - b.cost)
+  // fixed teaching order (simplest first), never ranked by price: ranking would read as a recommendation
+  const ORDER = { put: 0, spread: 1, collar: 2 } as const
+  const list = Object.values(best).sort((a, b) => ORDER[a.kind] - ORDER[b.kind])
   return { base, need, exp, S, list }
 }
 export function hedgeCurve(hd: Hedge, S: number, days: number) {
