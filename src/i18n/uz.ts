@@ -494,16 +494,6 @@ const uz = {
       skewUp: 'Yuqoriga qiyshayish',
     },
     a: {
-      acadLesson: {
-        intro: 'Darsning asosiy fikri bitta: **opsion bu huquq, majburiyat emas**. Uni sotib olgan odam faqat toʻlagan pulini yoʻqotishi mumkin.',
-        list: ['**Call** narx oshsa foyda beradi: aksiyani oldindan kelishilgan narxda sotib olish huquqi.', '**Put** narx tushsa foyda beradi: aksiyani kelishilgan narxda sotish huquqi.', 'Pastdagi misolda bitta call sotib olinib, bittasi sotilgan: zarar ham, foyda ham cheklangan.'],
-        outro: 'Kalkulyatorda shu misolni oching va narxni surib koʻring: qayerda foyda, qayerda zarar boʻlishini oʻzingiz koʻrasiz.',
-      },
-      acadPath: {
-        intro: 'Oddiy tartib:',
-        list: ['**Platformadan foydalanish** (bepul, 20 daqiqa): kalkulyator, demo savdo va AI ustoz bilan tanishuv.', '**Optionlar boshlovchilar uchun**: asoslar, narx va greklar, birinchi strategiyalar. Har darsdan keyin test bor.', 'Har mavzudan keyin oʻrganganingizni demo savdoda virtual pul bilan sinang.'],
-        outro: 'Strategiyalar kursi tez kunda qoʻshiladi.',
-      },
       notFound: '{{tk}} uchun tahlil yoʻq. U skaner roʻyxatida emas.',
       reports: 'Hisobot: {{w}}',
       live: 'Jonli koʻrinish, rasmiy natija emas',
@@ -970,7 +960,7 @@ const uz = {
     home: 'Bosh sahifa',
   },
   ai: {
-    name: 'Yordamchi',
+    name: 'AI ustoz',
     short: 'AI ustoz',
     previewTag: 'Namuna',
     newChat: 'Yangi suhbat',
@@ -1033,6 +1023,16 @@ const uz = {
       greeks: 'Greklar oddiy soʻzlar bilan nimani bildiradi?',
     },
     a: {
+      acadLesson: {
+        intro: 'Darsning asosiy fikri bitta: **opsion bu huquq, majburiyat emas**. Uni sotib olgan odam faqat toʻlagan pulini yoʻqotishi mumkin.',
+        list: ['**Call** narx oshsa foyda beradi: aksiyani oldindan kelishilgan narxda sotib olish huquqi.', '**Put** narx tushsa foyda beradi: aksiyani kelishilgan narxda sotish huquqi.', 'Yuqoridagi misolda bitta call sotib olinib, bittasi sotilgan: zarar ham, foyda ham cheklangan.'],
+        outro: 'Kalkulyatorda shu misolni oching va narxni surib koʻring: qayerda foyda, qayerda zarar boʻlishini oʻzingiz koʻrasiz.',
+      },
+      acadPath: {
+        intro: 'Oddiy tartib:',
+        list: ['**Platformadan foydalanish** (bepul, 20 daqiqa): kalkulyator, demo savdo va AI ustoz bilan tanishuv.', '**Optionlar boshlovchilar uchun**: asoslar, narx va greklar, birinchi strategiyalar. Har darsdan keyin test bor.', 'Har mavzudan keyin oʻrganganingizni demo savdoda virtual pul bilan sinang.'],
+        outro: 'Strategiyalar kursi tez kunda qoʻshiladi.',
+      },
       img: {
         intro: 'Rasmingizni koʻrib chiqdim. Bu **AAPL boʻyicha bull call spread**ga oʻxshaydi: bitta call sotib olasiz va sanasi bir xil, strike narxi balandroq callni sotasiz. Uni shunday oʻqish mumkin:',
         list: ['Zarar siz toʻlagan pul bilan cheklangan. Foyda strike narxlar farqidan shu pulni ayirganiga teng.', 'Daromad qilish uchun muddat tugaganda narx **zararsizlik nuqtasidan** yuqori boʻlishi kerak. Pastki strike narxidan pastda butun pulni yoʻqotasiz.', 'Narx zararsizlik nuqtasidan past turgan sari vaqt sizga qarshi ishlaydi.'],
@@ -1134,11 +1134,11 @@ const uz = {
       lockH: 'Earnings Scanner Pro tarkibida', lockP: 'Qaysi hisobotlar savdoga arziydi, kutilgan harakat va har biri uchun tayyor gʻoyalarni koʻring.', lockCta: 'Pro olish', lockMore: 'Pro’da nimalar bor',
       modalT: 'Pro taklifi oynasi', modalW: 'bepul foydalanuvchi real narxlar yoki backtest kabi Pro amalni bosganda.',
       modalH: 'Pro bilan koʻproq imkoniyat', modalP: 'Bepul tarifdagi hammasi, qoʻshimcha:',
-      modalItems: ['15 daqiqa kechikish oʻrniga real narxlar', 'Earnings Scanner va optsion skanerlari', '5 yillik maʼlumotda Smart Backtest', 'Yordamchiga cheksiz savollar'],
+      modalItems: ['15 daqiqa kechikish oʻrniga real narxlar', 'Earnings Scanner va optsion skanerlari', '5 yillik maʼlumotda Smart Backtest', 'AI ustozga cheksiz savollar'],
       price: '1 oyga', priceNote: 'Bir martalik toʻlov, avtomatik yangilanmaydi. 3 va 12 oylik tariflarda oyiga arzonroq.', modalCta: 'Tarif tanlash', later: 'Hozir emas',
       limitT: 'Kunlik limit', limitW: 'bepul foydalanuvchi kunlik bepul tahlillarni tugatganda.',
       limitH: 'Bugun 3 ta bepul tahlildan 3 tasini ishlatdingiz', limitP: 'Yangilari ertaga Toshkent vaqti bilan 05:00 da ochiladi. Pro’da kunlik limit yoʻq.',
-      aiT: 'Yordamchi limiti', aiW: 'yordamchiga bepul savollar tugaganda.',
+      aiT: 'AI ustoz limiti', aiW: 'AI ustozga bepul savollar tugaganda.',
       aiH: 'Bugungi bepul savollar tugadi', aiP: 'Siz 10 ta savol berdingiz. Ertaga qayting yoki Pro bilan cheksiz savol bering.',
     },
     acc: {
@@ -1968,7 +1968,7 @@ const uz = {
     test: { title: '«{{tp}}» testi', lead: '{{n}} ta savol. Mavzu {{v}}% toʻgʻri javobdan keyin yakunlanadi.', best: 'Eng yaxshi natija: {{v}}%', qs: 'Savollar', qsLead: 'Har bir savolga bitta javob tanlang.' },
     kicker: '{{tp}}-mavzu · {{n}}-dars',
     player: { play: 'Koʻrish', pause: 'Toʻxtatish', noSkip: 'Hali koʻrilmagan qismga oʻtib boʻlmaydi', speed: 'Tezlik', demo: 'Demo', demoTip: 'Prototip uchun: videoni tez oʻtkazish' },
-    quiz: { title: 'Dars testi', lead: '{{n}} ta savol. Keyingi dars 70% toʻgʻri javobdan keyin ochiladi.', locked: 'Test videoni oxirigacha (98%) koʻrgandan keyin ochiladi.', passed: 'Topshirildi', check: 'Tekshirish', score: '{{r}} / {{n}} toʻgʻri', ok: 'keyingi dars ochildi', fail: 'oʻtish uchun {{v}}% kerak', retry: 'Qayta urinish' },
+    quiz: { askAi: 'Xatoni AI ustoz bilan tahlil qilish', title: 'Dars testi', lead: '{{n}} ta savol. Keyingi dars 70% toʻgʻri javobdan keyin ochiladi.', locked: 'Test videoni oxirigacha (98%) koʻrgandan keyin ochiladi.', passed: 'Topshirildi', check: 'Tekshirish', score: '{{r}} / {{n}} toʻgʻri', ok: 'keyingi dars ochildi', fail: 'oʻtish uchun {{v}}% kerak', retry: 'Qayta urinish' },
     hw: {
       title: 'Uy vazifasi', optional: 'Keyingi darsni bloklamaydi',
       ph: 'Nima qildingiz va nimani koʻrdingiz? Raqamlarni ham yozing.',
@@ -1978,6 +1978,7 @@ const uz = {
       aiText: 'Yaxshi: raqamlarni yozgansiz va natijani oʻz soʻzlaringiz bilan tushuntirgansiz. Yana bitta narsani qoʻshing: narx sizga qarshi harakat qilsa, natija qanday oʻzgaradi?',
       wait: 'Ustoz tasdiqlashini kutmoqda', done: 'Ustoz tasdiqladi', edit: 'Javobni oʻzgartirish',
     },
+    aiCard: { title: 'Tushunmagan joyingiz boʻldimi?', lead: 'AI ustoz shu dars boʻyicha oddiy soʻzlar bilan tushuntiradi va misol koʻrsatadi. Tayyor savollardan birini bosing yoki oʻzingiz yozing.' },
     outline: 'Kurs mundarijasi', topicN: '{{n}}-mavzu', lessonN: '{{n}}-dars',
     lock: {
       paid: 'Bu dars talabalar uchun. Obuna boʻlganingizdan keyin barcha kurslar, testlar va uy vazifalari ochiladi.',

@@ -141,9 +141,42 @@ function Player({ lesson, topicNo, n, watched, onWatch }: { lesson: LessonT; top
   )
 }
 
+/* The AI teacher, right where questions come up: under the lesson, with ready questions */
+const AI_QS = ['acadLesson', 'greeks', 'acadPath'] as const
+function AiCard() {
+  const { t } = useTranslation()
+  const ai = useAssistant()
+  return (
+    <section className="rounded-2xl border border-accent/30 bg-accent-soft p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
+            <Sparkles size={17} strokeWidth={1.75} />
+          </span>
+          <div>
+            <p className="text-[16px] font-medium">{t('ac.aiCard.title')}</p>
+            <p className="mt-0.5 text-[13.5px] leading-relaxed text-mut">{t('ac.aiCard.lead')}</p>
+          </div>
+        </div>
+        <button type="button" onClick={() => ai.open()} className={btn('primary', 'md', 'shrink-0')}>
+          {t('ac.askAi')}
+        </button>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {AI_QS.map((id) => (
+          <button key={id} type="button" onClick={() => ai.ask(id)} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-left text-[13.5px] transition-colors hover:border-accent hover:bg-surface-2">
+            {t(`ai.q.${id}`)}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 /* Quiz after a lesson, or a topic test: pass at 70%, retry as often as needed */
 function Quiz({ qs, passed, onPass, title, lead }: { qs: Q[]; passed: boolean; onPass: (score: number) => void; title: string; lead: string }) {
   const { t, i18n } = useTranslation()
+  const ai = useAssistant()
   const lang = i18n.language
   const [ans, setAns] = useState<(number | null)[]>(() => qs.map(() => null))
   const [sent, setSent] = useState(false)
@@ -221,6 +254,11 @@ function Quiz({ qs, passed, onPass, title, lead }: { qs: Q[]; passed: boolean; o
             {!ok && (
               <button type="button" onClick={() => (setAns(qs.map(() => null)), setSent(false))} className={btn('secondary', 'md')}>
                 {t('ac.quiz.retry')}
+              </button>
+            )}
+            {!ok && (
+              <button type="button" onClick={() => ai.ask('acadLesson')} className={btn('ghost', 'md')}>
+                <Sparkles size={15} strokeWidth={1.75} /> {t('ac.quiz.askAi')}
               </button>
             )}
           </>
@@ -380,7 +418,6 @@ export default function LessonPage() {
   const { course, item } = useParams()
   const { t, i18n } = useTranslation()
   const { p, role, setRole, update } = useAcademy()
-  const ai = useAssistant()
   const [sheet, setSheet] = useState(false)
   const lang = i18n.language
   const c = courseOf(course ?? '')
@@ -464,11 +501,9 @@ export default function LessonPage() {
                       {t(`ac.try.${lesson.try}`)} <ArrowRight size={15} strokeWidth={1.75} />
                     </Link>
                   )}
-                  <button type="button" onClick={() => ai.ask('acadLesson')} className={btn('ghost', 'md')}>
-                    <Sparkles size={15} strokeWidth={1.75} /> {t('ac.askAi')}
-                  </button>
                 </div>
               </section>
+              <AiCard />
               {watched >= WATCHED ? (
                 <Quiz
                   qs={lesson.quiz}

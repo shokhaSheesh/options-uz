@@ -496,16 +496,6 @@ const en: Dict = {
       skewUp: 'Skew to the upside',
     },
     a: {
-      acadLesson: {
-        intro: 'The lesson has one main idea: **an option is a right, not an obligation**. The buyer can only lose what they paid.',
-        list: ['A **call** makes money when the price rises: the right to buy the stock at an agreed price.', 'A **put** makes money when the price falls: the right to sell the stock at an agreed price.', 'In the example below one call is bought and another sold, so both the loss and the profit are capped.'],
-        outro: 'Open this example in the calculator and move the price: you’ll see where it makes and loses money.',
-      },
-      acadPath: {
-        intro: 'A simple order:',
-        list: ['**Using the platform** (free, 20 minutes): the calculator, paper trading and the AI teacher.', '**Options for beginners**: the basics, pricing and the Greeks, first strategies. A quiz after every lesson.', 'After each topic, try what you learned in paper trading with virtual money.'],
-        outro: 'The strategies course is coming soon.',
-      },
       notFound: 'No analysis for {{tk}}. It isn’t on the scanner list.',
       reports: 'Reports {{w}}',
       live: 'Live view, not the official result',
@@ -972,7 +962,7 @@ const en: Dict = {
     home: 'Home',
   },
   ai: {
-    name: 'Assistant',
+    name: 'AI teacher',
     short: 'AI teacher',
     previewTag: 'Preview',
     newChat: 'New chat',
@@ -1035,6 +1025,16 @@ const en: Dict = {
       greeks: 'What do the Greeks mean in plain words?',
     },
     a: {
+      acadLesson: {
+        intro: 'The lesson has one main idea: **an option is a right, not an obligation**. The buyer can only lose what they paid.',
+        list: ['A **call** makes money when the price rises: the right to buy the stock at an agreed price.', 'A **put** makes money when the price falls: the right to sell the stock at an agreed price.', 'In the example above one call is bought and another sold, so both the loss and the profit are capped.'],
+        outro: 'Open this example in the calculator and move the price: you’ll see where it makes and loses money.',
+      },
+      acadPath: {
+        intro: 'A simple order:',
+        list: ['**Using the platform** (free, 20 minutes): the calculator, paper trading and the AI teacher.', '**Options for beginners**: the basics, pricing and the Greeks, first strategies. A quiz after every lesson.', 'After each topic, try what you learned in paper trading with virtual money.'],
+        outro: 'The strategies course is coming soon.',
+      },
       img: {
         intro: 'I looked at your image. It looks like a **bull call spread on AAPL**: you buy one call and sell a higher one with the same date. Here is how it reads:',
         list: ['Your loss is capped at what you paid. Your profit is capped at the gap between the strikes minus that cost.', 'You need the stock above **the breakeven** at expiration to make money. Below the lower strike you lose the full cost.', 'Time works against you while the stock stays below the breakeven.'],
@@ -1136,11 +1136,11 @@ const en: Dict = {
       lockH: 'Earnings Scanner is part of Pro', lockP: 'See which reports are worth trading, the expected move and ready ideas for each one.', lockCta: 'Get Pro', lockMore: 'What is in Pro',
       modalT: 'Upgrade window', modalW: 'a free user taps a Pro action, such as live prices or a backtest.',
       modalH: 'Get more with Pro', modalP: 'Everything in Free, plus:',
-      modalItems: ['Live prices instead of a 15-minute delay', 'Earnings Scanner and option scanners', 'Smart Backtest on 5 years of data', 'Unlimited assistant questions'],
+      modalItems: ['Live prices instead of a 15-minute delay', 'Earnings Scanner and option scanners', 'Smart Backtest on 5 years of data', 'Unlimited questions to the AI teacher'],
       price: 'for 1 month', priceNote: 'One payment, no auto-renewal. 3 and 12 months cost less per month.', modalCta: 'Choose a plan', later: 'Not now',
       limitT: 'Daily limit', limitW: 'a free user uses up the free analyses for the day.',
       limitH: 'You used 3 of 3 free analyses today', limitP: 'New ones open tomorrow at 05:00 Tashkent time. Pro has no daily limit.',
-      aiT: 'Assistant limit', aiW: 'the free questions to the assistant are used up.',
+      aiT: 'AI teacher limit', aiW: 'the free questions to the AI teacher are used up.',
       aiH: 'That is all the free questions for today', aiP: 'You asked 10 questions. Come back tomorrow, or get unlimited questions with Pro.',
     },
     acc: {
@@ -1970,7 +1970,7 @@ const en: Dict = {
     test: { title: 'Test: “{{tp}}”', lead: '{{n}} questions. The topic is complete at {{v}}% correct.', best: 'Best result: {{v}}%', qs: 'Questions', qsLead: 'Pick one answer for each question.' },
     kicker: 'Topic {{tp}} · lesson {{n}}',
     player: { play: 'Play', pause: 'Pause', noSkip: 'You can’t jump to a part you haven’t watched yet', speed: 'Speed', demo: 'Demo', demoTip: 'Prototype only: run the video fast' },
-    quiz: { title: 'Lesson quiz', lead: '{{n}} questions. The next lesson opens at 70% correct.', locked: 'The quiz opens once you watch the video to the end (98%).', passed: 'Passed', check: 'Check', score: '{{r}} of {{n}} correct', ok: 'next lesson unlocked', fail: 'you need {{v}}% to pass', retry: 'Try again' },
+    quiz: { askAi: 'Go over mistakes with the AI teacher', title: 'Lesson quiz', lead: '{{n}} questions. The next lesson opens at 70% correct.', locked: 'The quiz opens once you watch the video to the end (98%).', passed: 'Passed', check: 'Check', score: '{{r}} of {{n}} correct', ok: 'next lesson unlocked', fail: 'you need {{v}}% to pass', retry: 'Try again' },
     hw: {
       title: 'Homework', optional: 'Doesn’t block the next lesson',
       ph: 'What did you do and what did you see? Include the numbers.',
@@ -1980,6 +1980,7 @@ const en: Dict = {
       aiText: 'Good: you gave the numbers and explained the result in your own words. Add one more thing: how does the result change if the price moves against you?',
       wait: 'Waiting for the teacher to confirm', done: 'Confirmed by the teacher', edit: 'Edit answer',
     },
+    aiCard: { title: 'Something unclear?', lead: 'The AI teacher explains this lesson in plain words and shows an example. Tap a ready question or type your own.' },
     outline: 'Course outline', topicN: 'Topic {{n}}', lessonN: 'Lesson {{n}}',
     lock: {
       paid: 'This lesson is for students. A subscription opens every course, test and homework.',
