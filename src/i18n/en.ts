@@ -574,6 +574,7 @@ const en: Dict = {
     },
   },
   demo: {
+    ruler: 'Strike: drag a chip or tap the scale', rulerSpot: 'Price', strikeDown: 'Lower strike', strikeUp: 'Higher strike',
     title: 'Paper trading',
     subtitle: 'Pretend money, realistic prices. Practise safely and learn from the results.',
     today: 'today',

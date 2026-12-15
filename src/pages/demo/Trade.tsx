@@ -1,11 +1,12 @@
 import { clsx } from 'clsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ArrowRight, Info, Plus, Search, TrendingDown, TrendingUp, X, MoveHorizontal, Activity } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Info, Plus, Search, TrendingDown, TrendingUp, X, MoveHorizontal, Activity, ChevronLeft, ChevronRight } from 'lucide-react'
 import { btn } from '../../components/ui'
 import { InfoTip, Segmented, Select, Sheet, Stepper, usePhone } from '../../components/controls'
 import { POPULAR, findTickers, fmtDate, getTicker } from '../../lib/market'
 import { MULT, checkOpen, labelFor, netPrice, type Account, type Msg, type OLeg, type OrderKind } from './core'
+import StrikeRuler from '../../components/StrikeRuler'
 import { DEMO_TICKET, QUICK, QUICK_VIEW, chainStrikes, daysLeft, liveExpiries, prevClose, quickLegs, spotAt, type QuickId, type useDemo } from './live'
 import { Card, LegLine, MiniPayoff, pct, setCost, tone, usd } from './bits'
 import DatePicker, { fmtDay } from '../../components/DatePicker'
@@ -345,6 +346,7 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
   const acct = d.acct as Account
   const [review, setReview] = useState(false)
   useEffect(() => setReview(false), [ticket])
+  const [act, setAct] = useState<number | null>(0)
   const legs = ticket.legs
   const S = d.ctx.spotOf(tk)
   const exps = liveExpiries(d.now)
@@ -354,11 +356,12 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
   const kind = past ? 'market' : ticket.kind
   const chk = useMemo(() => (legs.length ? checkOpen(acct, { tk, legs, mult: ticket.mult, kind, limit: ticket.limit, past }, d.ctx) : null), [acct, tk, legs, ticket.mult, kind, ticket.limit, past, d.ctx])
   const upd = (i: number, p: Partial<OLeg>) => setTicket((x) => ({ ...x, legs: x.legs.map((l, j) => (j === i ? { ...l, ...p } : l)) }))
-  const addLeg = (type: 'C' | 'P' | 'S') =>
+  const addLeg = (type: 'C' | 'P' | 'S') => (
+    type !== 'S' && setAct(legs.length),
     setTicket((x) => ({
       ...x,
       legs: [...x.legs, type === 'S' ? { type: 'S', K: 0, exp: '', qty: 100 } : { type, K: ks.reduce((a, b) => (Math.abs(b - S) < Math.abs(a - S) ? b : a), ks[0]), exp: defExp, qty: 1 }],
-    }))
+    })))
   const label = legs.length ? labelFor(legs) : ''
   const hasStock = legs.some((l) => l.type === 'S')
 
@@ -389,12 +392,34 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
         <button type="button" onClick={() => setTicket(EMPTY)} className="shrink-0 text-[12.5px] text-dim hover:text-ink">{t('demo.clear')}</button>
       </div>
 
+      {/* strike ruler: drag a chip to change its strike */}
+      {legs.some((l) => l.type !== 'S') && (
+        <div className="border-b border-line px-4 pb-2 pt-3 sm:px-5">
+          <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12px]">
+            <span className="text-mut">{t('demo.ruler')}</span>
+            <span className="num text-dim">
+              {t('demo.rulerSpot')} <span className="text-accent-text">${S.toFixed(2)}</span>
+            </span>
+          </div>
+          <StrikeRuler
+            strikes={ks.filter((k) => Math.abs(k / S - 1) < 0.3)}
+            spot={S}
+            legs={legs.flatMap((l, i) => (l.type === 'S' ? [] : [{ i, K: l.K, type: l.type, qty: l.qty }]))}
+            active={act}
+            onPick={setAct}
+            onChange={(i, K) => upd(i, { K })}
+            label={t('demo.ruler')}
+            spotLabel={`${t('demo.rulerSpot')} $${S.toFixed(2)}`}
+          />
+        </div>
+      )}
+
       {/* legs */}
       <ul className="grid gap-2 px-4 py-3 sm:px-5">
         {legs.map((l, i) => {
           const q = d.ctx.quotes(tk, l)
           return (
-            <li key={i} className="rounded-lg border border-line p-2.5">
+            <li key={i} onClick={() => l.type !== 'S' && setAct(i)} className={clsx('rounded-lg border p-2.5 transition-colors', act === i && l.type !== 'S' ? 'border-line-strong bg-surface-2/60' : 'border-line')}>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => upd(i, { qty: -l.qty })} className={clsx('h-8 w-[68px] shrink-0 rounded-md text-[12.5px] font-medium', l.qty > 0 ? 'bg-pos/14 text-pos' : 'bg-neg/14 text-neg')}>
                   {l.qty > 0 ? t('calc.buy') : t('calc.sell')}
@@ -407,13 +432,17 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
                     {l.type === 'C' ? 'Call' : 'Put'}
                   </button>
                 )}
-                <button type="button" onClick={() => setTicket((x) => ({ ...x, legs: x.legs.filter((_, j) => j !== i) }))} aria-label={t('demo.removeLeg')} className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-md text-dim hover:bg-surface-2 hover:text-ink">
+                <button type="button" onClick={(e) => (e.stopPropagation(), setAct(null), setTicket((x) => ({ ...x, legs: x.legs.filter((_, j) => j !== i) })))} aria-label={t('demo.removeLeg')} className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-md text-dim hover:bg-surface-2 hover:text-ink">
                   <X size={15} />
                 </button>
               </div>
               {l.type !== 'S' && (
                 <div className="mt-2 flex items-center gap-2">
-                  <Select label={t('demo.strike')} value={l.K} onChange={(v) => upd(i, { K: v })} options={ks.filter((k) => Math.abs(k / S - 1) < 0.3).map((k) => ({ value: k, label: <span className="num">{k}</span> }))} className="w-[96px]" />
+                  <div role="group" aria-label={t('demo.strike')} className="flex h-9 w-[104px] shrink-0 items-center rounded-md border border-line">
+                    <button type="button" aria-label={t('demo.strikeDown')} onClick={() => { const j = ks.indexOf(l.K); if (j > 0) upd(i, { K: ks[j - 1] }) }} className="grid h-full w-7 place-items-center text-mut hover:text-ink"><ChevronLeft size={15} /></button>
+                    <span className="num flex-1 text-center text-[13px]">{l.K}</span>
+                    <button type="button" aria-label={t('demo.strikeUp')} onClick={() => { const j = ks.indexOf(l.K); if (j >= 0 && j < ks.length - 1) upd(i, { K: ks[j + 1] }) }} className="grid h-full w-7 place-items-center text-mut hover:text-ink"><ChevronRight size={15} /></button>
+                  </div>
                   <Select label={t('demo.expiry')} value={l.exp} onChange={(v) => upd(i, { exp: v })} options={exps.slice(0, 12).map((e) => ({ value: e.date, label: fmtDate(e.date, lang), hint: t('demo.daysShort', { n: daysLeft(e.date, d.now) }) }))} className="min-w-0 flex-1" />
                   <span className="num shrink-0 text-right text-[12px] leading-tight text-mut">
                     {past ? (

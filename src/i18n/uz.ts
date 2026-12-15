@@ -572,6 +572,7 @@ const uz = {
     },
   },
   demo: {
+    ruler: 'Strike: belgini suring yoki shkalani bosing', rulerSpot: 'Narx', strikeDown: 'Pastroq strike', strikeUp: 'Yuqoriroq strike',
     title: 'Demo savdo',
     subtitle: 'Haqiqiy boʻlmagan pul, real narxlar. Xavfsiz mashq qiling va natijani tahlil qiling.',
     today: 'bugun',
