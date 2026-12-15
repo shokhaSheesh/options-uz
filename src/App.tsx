@@ -24,6 +24,8 @@ import Terminal from './pages/terminal/Terminal'
 import Academy from './pages/academy/Academy'
 import Login from './pages/auth/Login'
 import ProfilePage from './pages/auth/Profile'
+import AddCard from './pages/billing/AddCard'
+import Checkout from './pages/billing/Checkout'
 import LessonPage, { CourseRedirect } from './pages/academy/Lesson'
 
 /** Portfolio now lives inside Demo savdo; old links (and their tabs) still land in the right place */
@@ -73,6 +75,8 @@ export default function App() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/cards/new" element={<AddCard />} />
+            <Route path="/checkout" element={<Checkout />} />
             <Route path="/academy" element={<Academy />} />
             <Route path="/academy/:course" element={<CourseRedirect />} />
             <Route path="/academy/:course/:item" element={<LessonPage />} />

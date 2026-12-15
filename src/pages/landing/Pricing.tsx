@@ -5,12 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Check } from 'lucide-react'
 import { Tag, btn } from '../../components/ui'
 
-type Period = 'm1' | 'm3' | 'm12'
-const PLANS: Record<Period, { total: number; months: number; save?: number }> = {
-  m1: { total: 19, months: 1 },
-  m3: { total: 49, months: 3, save: 14 },
-  m12: { total: 159, months: 12, save: 30 },
-}
+import { PLANS, type Period } from '../../lib/billing'
 
 function Features({ items, pro }: { items: string[]; pro?: boolean }) {
   return (
@@ -85,7 +80,7 @@ export default function Pricing({ asPage }: { asPage?: boolean }) {
                 <span className="text-[14px] text-dim">{t('pricing.perMonth')}</span>
               </div>
               <div className="num h-5 pt-1 text-[13px] text-dim">{plan.months > 1 ? `$${plan.total} · ${t(`pricing.periods.${p}`)}` : ''}</div>
-              <Link to="/pricing" className={btn('primary', 'lg', 'mt-6 w-full')}>
+              <Link to={`/checkout?period=${p}`} className={btn('primary', 'lg', 'mt-6 w-full')}>
                 {t('pricing.pro.cta')}
               </Link>
               <div className="my-7 h-px bg-line" />

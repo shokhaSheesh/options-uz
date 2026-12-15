@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
-import { ArrowRight, BookOpenCheck, Check, LineChart, LogOut, Send, Shield, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, Check, LineChart, LogOut, Plus, Send, Shield, Sparkles, Trash2 } from 'lucide-react'
 import { btn, GoogleG, Tag } from '../../components/ui'
 import { Segmented, Sheet } from '../../components/controls'
 import { fmtDate, TODAY } from '../../lib/market'
@@ -11,14 +11,12 @@ import { initials, useAuth, type User } from '../../lib/auth'
 import { COURSES, tr } from '../academy/data'
 import { courseProgress, resumeOf, useAcademy } from '../academy/store'
 import { itemsOf } from '../academy/data'
+import { daysLeft, iso, som, useBilling, type Card, type Sub } from '../../lib/billing'
+import { BrandMark, MethodLine } from '../billing/bits'
 
 type Tab = 'overview' | 'plan' | 'alerts' | 'settings'
 const TABS: Tab[] = ['overview', 'plan', 'alerts', 'settings']
-const UZS = 12750 // sample rate, soʻm per dollar
-const addDays = (n: number) => new Date(TODAY.getTime() + n * 86400000).toISOString().slice(0, 10)
-const PRO_UNTIL = addDays(34)
 const tgHandle = (u: User) => '@' + ((u.name || u.email || 'user').split(/[\s@]/)[0].toLowerCase().replace(/[^a-z0-9_]/g, '') || 'user')
-const som = (usd: number) => `${Math.round(usd * UZS).toLocaleString('ru-RU')} soʻm`
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -154,7 +152,8 @@ function Overview({ u }: { u: User }) {
 function PlanStatus({ compact }: { compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const { pro } = usePlan()
-  const days = Math.ceil((new Date(PRO_UNTIL).getTime() - TODAY.getTime()) / 86400000)
+  const { until } = useBilling()
+  const days = daysLeft(until)
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -163,10 +162,10 @@ function PlanStatus({ compact }: { compact?: boolean }) {
             {pro ? 'Pro' : t('me.plan.free')}
             {pro && <span className="text-[14px] font-normal text-mut">· {t('me.plan.daysLeft', { n: days })}</span>}
           </p>
-          <p className="mt-2 text-[13.5px] text-mut">{pro ? t('me.plan.until', { d: fmtDate(PRO_UNTIL, i18n.language, true) }) : t('me.plan.freeD')}</p>
+          <p className="mt-2 text-[13.5px] text-mut">{pro ? until ? t('me.plan.until', { d: fmtDate(until, i18n.language, true) }) : '' : t('me.plan.freeD')}</p>
         </div>
         {!compact && (
-          <Link to="/pricing" className={btn('primary', 'md')}>
+          <Link to="/checkout" className={btn('primary', 'md')}>
             {pro ? t('me.plan.extend') : t('me.plan.upgrade')} <ArrowRight size={15} strokeWidth={1.75} />
           </Link>
         )}
@@ -180,7 +179,7 @@ function PlanStatus({ compact }: { compact?: boolean }) {
         </>
       )}
       {compact && !pro && (
-        <Link to="/pricing" className={btn('primary', 'md', 'mt-4')}>
+        <Link to="/checkout" className={btn('primary', 'md', 'mt-4')}>
           {t('me.plan.upgrade')} <ArrowRight size={15} strokeWidth={1.75} />
         </Link>
       )}
@@ -188,20 +187,119 @@ function PlanStatus({ compact }: { compact?: boolean }) {
   )
 }
 
-function PlanTab() {
+function subStatus(x: Sub, pro: boolean): 'active' | 'queued' | 'ended' | 'failed' {
+  const today = iso(TODAY)
+  if (!x.ok) return 'failed'
+  if (x.from > today) return pro ? 'queued' : 'ended'
+  if (x.to > today) return pro ? 'active' : 'ended'
+  return 'ended'
+}
+const CHIP = { active: 'bg-pos-soft text-pos', queued: 'bg-accent-soft text-accent-text', ended: 'bg-surface-2 text-mut', failed: 'bg-neg-soft text-neg' }
+
+function CardsBox() {
+  const { t } = useTranslation()
+  const { cards, setMain, removeCard } = useBilling()
+  const [del, setDel] = useState<Card | null>(null)
+  return (
+    <Box
+      title={t('bill.cards.title')}
+      action={
+        <Link to="/profile/cards/new" className="inline-flex items-center gap-1 text-[13px] text-accent-text hover:underline">
+          <Plus size={14} strokeWidth={2} /> {t('bill.cards.add')}
+        </Link>
+      }
+    >
+      {cards.length ? (
+        <ul className="divide-y divide-line">
+          {cards.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <BrandMark brand={c.brand} />
+              <div className="min-w-0 flex-1">
+                <p className="num text-[15px]">
+                  {t(`bill.brand.${c.brand}`)} •••• {c.last4}
+                </p>
+                <p className="num text-[12.5px] text-dim">{c.exp}</p>
+              </div>
+              {c.main ? (
+                <Tag>{t('bill.main')}</Tag>
+              ) : (
+                <button type="button" onClick={() => setMain(c.id)} className="text-[13px] text-mut hover:text-ink">
+                  {t('bill.makeMain')}
+                </button>
+              )}
+              <button type="button" onClick={() => setDel(c)} aria-label={`${t('bill.remove')}: •••• ${c.last4}`} className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:bg-surface-2 hover:text-neg">
+                <Trash2 size={15} strokeWidth={1.75} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[14px] text-mut">{t('bill.cards.none')}</p>
+      )}
+      <p className="mt-4 text-[12.5px] leading-relaxed text-dim">{t('bill.cards.note')}</p>
+      <Sheet open={!!del} onClose={() => setDel(null)} title={t('bill.cards.delQ')}>
+        <p className="text-[14.5px] leading-relaxed text-mut">{del && t('bill.cards.delLead', { c: `${t(`bill.brand.${del.brand}`)} •••• ${del.last4}` })}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={() => (del && removeCard(del.id), setDel(null))} className={btn('primary', 'md')}>
+            {t('bill.cards.delYes')}
+          </button>
+          <button type="button" onClick={() => setDel(null)} className={btn('ghost', 'md')}>
+            {t('me.cancel')}
+          </button>
+        </div>
+      </Sheet>
+    </Box>
+  )
+}
+
+function HistoryBox() {
   const { t, i18n } = useTranslation()
+  const lang = i18n.language
   const { pro } = usePlan()
-  const pays = pro
-    ? [
-        { d: addDays(-56), plan: '3', usd: 49, m: 'Uzcard · Paylov', s: 'paid' },
-        { d: addDays(-146), plan: '1', usd: 19, m: 'Visa · Ipak Yoʻli', s: 'paid' },
-        { d: addDays(-147), plan: '1', usd: 19, m: 'Visa · Ipak Yoʻli', s: 'failed' },
-      ]
-    : []
+  const { subs } = useBilling()
+  return (
+    <Box title={t('bill.hist.title')}>
+      {subs.length ? (
+        <ul className="divide-y divide-line">
+          {subs.map((x) => {
+            const st = subStatus(x, pro)
+            return (
+              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_auto] sm:items-center">
+                <div className="min-w-0">
+                  <p className="text-[15px]">Pro · {t(`pricing.periods.${x.period}`)}</p>
+                  <p className="num text-[12.5px] text-dim">
+                    {x.ok ? `${fmtDate(x.from, lang, x.from.slice(0, 4) !== x.to.slice(0, 4))} – ${fmtDate(x.to, lang, true)}` : `${fmtDate(x.paid, lang, true)} · ${t('bill.hist.failedNote')}`}
+                  </p>
+                </div>
+                <p className="num text-right text-[15px] sm:order-3">
+                  ${x.usd}
+                  <span className="block text-[11.5px] text-dim">{som(x.usd)}</span>
+                </p>
+                <p className="min-w-0 text-[13px] text-mut sm:order-2">
+                  <MethodLine m={x.method} />
+                </p>
+                <p className="text-right sm:order-4">
+                  <span className={clsx('inline-flex rounded-md px-2 py-0.5 text-[12px]', CHIP[st])}>{t(`bill.hist.s.${st}`)}</span>
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="text-[14px] text-mut">{t('bill.hist.none')}</p>
+      )}
+      <p className="mt-4 text-[12.5px] text-dim">{t('bill.hist.note')}</p>
+    </Box>
+  )
+}
+
+function PlanTab() {
+  const { t } = useTranslation()
+  const { pro } = usePlan()
   const used = pro ? 86 : 3
   const cap = pro ? 300 : 5
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
       <Box title={t('me.plan.title')}>
         <PlanStatus />
       </Box>
@@ -217,43 +315,8 @@ function PlanTab() {
         </div>
         <p className="mt-2 text-[12.5px] text-dim">{pro ? t('me.ai.proNote') : t('me.ai.freeNote')}</p>
       </Box>
-      <Box title={t('me.pay.title')}>
-        {pays.length ? (
-          <div className="-mx-5 overflow-x-auto sm:-mx-6">
-            <table className="w-full min-w-[560px] text-[13.5px]">
-              <thead>
-                <tr className="border-y border-line text-left text-[12px] text-dim">
-                  <th className="px-5 py-2.5 font-normal sm:px-6">{t('me.pay.date')}</th>
-                  <th className="py-2.5 font-normal">{t('me.pay.plan')}</th>
-                  <th className="py-2.5 text-right font-normal">{t('me.pay.sum')}</th>
-                  <th className="py-2.5 pl-4 font-normal">{t('me.pay.method')}</th>
-                  <th className="px-5 py-2.5 font-normal sm:px-6">{t('me.pay.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pays.map((x, i) => (
-                  <tr key={i} className="border-b border-line last:border-0">
-                    <td className="num px-5 py-3 text-mut sm:px-6">{fmtDate(x.d, i18n.language, true)}</td>
-                    <td className="py-3">Pro · {t('me.pay.months', { n: x.plan })}</td>
-                    <td className="num py-3 text-right">
-                      ${x.usd} <span className="block text-[11.5px] text-dim">{som(x.usd)}</span>
-                    </td>
-                    <td className="py-3 pl-4 text-mut">{x.m}</td>
-                    <td className="px-5 py-3 sm:px-6">
-                      <span className={clsx('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px]', x.s === 'paid' ? 'bg-pos-soft text-pos' : 'bg-neg-soft text-neg')}>
-                        {t(`me.pay.s.${x.s}`)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="text-[14px] text-mut">{t('me.pay.none')}</p>
-        )}
-        <p className="mt-4 text-[12.5px] text-dim">{t('me.pay.note')}</p>
-      </Box>
+      <CardsBox />
+      <HistoryBox />
     </div>
   )
 }
@@ -331,7 +394,6 @@ function SettingsTab({ u }: { u: User }) {
   const nav = useNavigate()
   const [name, setName] = useState(u.name)
   const [saved, setSaved] = useState(false)
-  const [del, setDel] = useState(false)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <Box title={t('me.set.title')}>
@@ -378,27 +440,7 @@ function SettingsTab({ u }: { u: User }) {
             <LogOut size={15} strokeWidth={1.75} /> {t('me.signOut')}
           </button>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-          <div>
-            <p className="text-[15px] font-medium text-neg">{t('me.set.del')}</p>
-            <p className="mt-0.5 max-w-[480px] text-[13px] text-mut">{t('me.set.delD')}</p>
-          </div>
-          <button type="button" onClick={() => setDel(true)} className={btn('ghost', 'md', 'text-neg')}>
-            {t('me.set.del')}
-          </button>
-        </div>
       </Box>
-      <Sheet open={del} onClose={() => setDel(false)} title={t('me.set.delQ')}>
-        <p className="text-[14.5px] leading-relaxed text-mut">{t('me.set.delLead')}</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button type="button" onClick={() => (signOut(), localStorage.removeItem('ouz_academy_v1'), nav('/'))} className={btn('primary', 'md', 'bg-neg hover:bg-neg')}>
-            {t('me.set.delYes')}
-          </button>
-          <button type="button" onClick={() => setDel(false)} className={btn('ghost', 'md')}>
-            {t('me.cancel')}
-          </button>
-        </div>
-      </Sheet>
     </div>
   )
 }

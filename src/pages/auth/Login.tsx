@@ -10,7 +10,7 @@ type Step = 'start' | 'code' | 'tg' | 'welcome'
 const okEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
 /* 6 boxes, one digit each; paste fills them all */
-function CodeInput({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+export function CodeInput({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const set = (i: number, d: string) => {
     const arr = value.padEnd(6, ' ').split('')
