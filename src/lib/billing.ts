@@ -52,7 +52,6 @@ function seed(): State {
     subs: [
       { id: 's3', period: 'm3', paid: s1, from: s1, to: plusMonths(s1, 3), usd: 49, method: { kind: 'card', brand: 'humo', last4: '4821' }, ok: true },
       { id: 's2', period: 'm1', paid: addDays(-87), from: addDays(-87), to: plusMonths(addDays(-87), 1), usd: 19, method: { kind: 'ipak' }, ok: true },
-      { id: 's1', period: 'm1', paid: addDays(-88), from: addDays(-88), to: addDays(-88), usd: 19, method: { kind: 'ipak' }, ok: false },
     ],
   }
 }
@@ -111,7 +110,7 @@ export function useBilling() {
       const end = activeUntil(c.subs)
       const from = end && end > iso(TODAY) ? end : iso(TODAY)
       const sub: Sub = { id: 's' + Date.now(), period, paid: iso(TODAY), from, to: ok ? plusMonths(from, PLANS[period].months) : from, usd: PLANS[period].total, method, ok }
-      write({ ...c, subs: [sub, ...c.subs] })
+      if (ok) write({ ...c, subs: [sub, ...c.subs] })
       return sub
     },
   }

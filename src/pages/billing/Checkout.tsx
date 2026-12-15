@@ -240,7 +240,6 @@ export default function Checkout() {
               <span className="text-[15px] font-medium">{t('bill.co.total')}</span>
               <span className="num text-[26px] leading-none">${plan.total}</span>
             </div>
-            {extending && <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2.5 text-[12.5px] leading-relaxed text-mut">{t('bill.co.extendNote', { d: fmtDate(until!, lang, true) })}</p>}
             <button
               type="button"
               disabled={charging}
@@ -257,7 +256,6 @@ export default function Checkout() {
                 t('bill.co.go')
               )}
             </button>
-            <p className="mt-4 text-[12.5px] leading-relaxed text-dim">{t('bill.co.after')}</p>
           </div>
         </aside>
       </div>

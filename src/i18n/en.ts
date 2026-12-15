@@ -2037,9 +2037,8 @@ const en: Dict = {
     plan: {
       title: 'Subscription', manage: 'Manage', free: 'Free', freeD: 'Pro tools and the full Academy courses are locked.',
       daysLeft: '{{n}} days left', until: 'Active until {{d}}', upgrade: 'Get Pro', extend: 'Extend',
-      extendNote: 'If you extend, the new period starts after this date. No automatic charges.',
     },
-    ai: { title: 'AI teacher questions', pro: 'Credits left this month', free: 'Free questions left today', proNote: 'Pro: 300 credits a month. Unused credits don’t carry over.', freeNote: 'Free: 5 questions a day. Pro gives 300 a month.' },
+    ai: { title: 'AI teacher questions', pro: 'Credits left this month', free: 'Free questions left today' },
     pay: {
       title: 'Payment history', date: 'Date', plan: 'Plan', sum: 'Amount', method: 'Method', status: 'Status', months: '{{n}} mo',
       s: { paid: 'Paid', failed: 'Failed' }, none: 'No payments yet.',
@@ -2068,13 +2067,11 @@ const en: Dict = {
     main: 'Main', makeMain: 'Make main', remove: 'Remove',
     cards: {
       title: 'Payment cards', add: 'Add a card', none: 'No cards yet.',
-      note: 'Uzcard and Humo are saved here. When you pay through Ipak Yoʻli, the card is entered on the bank’s page and we don’t store it.',
       delQ: 'Remove this card?', delLead: '{{c}} will be removed from the list. You can add it again later.', delYes: 'Yes, remove',
     },
     hist: {
-      title: 'Subscription history', none: 'No subscriptions yet.', failedNote: 'not charged',
-      s: { active: 'Active', queued: 'Up next', ended: 'Ended', failed: 'Failed' },
-      note: 'The receipt goes to your email. The soʻm amount uses the Central Bank rate on the day of payment.',
+      title: 'Subscription history', none: 'No subscriptions yet.',
+      plan: 'Length', period: 'Period', method: 'Payment method', sum: 'Amount', status: 'Status', active: 'Active', ended: 'Ended',
     },
     add: {
       title: 'Add a card', back: 'Back',
@@ -2095,8 +2092,6 @@ const en: Dict = {
       intlD: 'You go to the bank’s page and enter the card there',
       sum: 'Order', plan: 'Plan', dates: 'Period', perMonthL: 'Per month', total: 'Total',
       pay: 'Pay {{x}}', go: 'Go to Ipak Yoʻli’s page', processing: 'Charging the card…',
-      extendNote: 'Your current subscription runs until {{d}}. The new period starts after it.',
-      after: 'Pro opens right after payment: every Academy course, Terminal Pro and the AI teacher.',
       redirect: 'Taking you to Ipak Yoʻli’s payment page…', redirectLead: 'You enter the card details on the bank’s page. After paying you come back here.',
       protoBack: 'Prototype: coming back from the bank’s page', protoOk: 'Payment went through', protoFail: 'Payment failed',
       okTitle: 'Pro is on', okLead: 'Your subscription runs until {{d}}. The receipt was sent to {{e}}.', okLeadNoMail: 'Your subscription runs until {{d}}.',

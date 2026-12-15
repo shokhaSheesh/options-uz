@@ -2035,9 +2035,8 @@ const uz = {
     plan: {
       title: 'Obuna', manage: 'Boshqarish', free: 'Bepul', freeD: 'Pro boʻlimlar va Akademiyaning toʻliq kurslari yopiq.',
       daysLeft: '{{n}} kun qoldi', until: '{{d}} gacha faol', upgrade: 'Pro olish', extend: 'Uzaytirish',
-      extendNote: 'Uzaytirsangiz, yangi muddat shu sanadan keyin qoʻshiladi. Avtomatik yechib olish yoʻq.',
     },
-    ai: { title: 'AI ustoz savollari', pro: 'Shu oy qolgan kreditlar', free: 'Bugun qolgan bepul savollar', proNote: 'Pro: oyiga 300 kredit. Ishlatilmagani keyingi oyga oʻtmaydi.', freeNote: 'Bepul: kuniga 5 ta savol. Pro bilan oyiga 300 ta.' },
+    ai: { title: 'AI ustoz savollari', pro: 'Shu oy qolgan kreditlar', free: 'Bugun qolgan bepul savollar' },
     pay: {
       title: 'Toʻlovlar tarixi', date: 'Sana', plan: 'Tarif', sum: 'Summa', method: 'Usul', status: 'Holat', months: '{{n}} oy',
       s: { paid: 'Toʻlandi', failed: 'Oʻtmadi' }, none: 'Hali toʻlovlar yoʻq.',
@@ -2066,13 +2065,11 @@ const uz = {
     main: 'Asosiy', makeMain: 'Asosiy qilish', remove: 'Olib tashlash',
     cards: {
       title: 'Toʻlov kartalari', add: 'Karta qoʻshish', none: 'Hali karta qoʻshilmagan.',
-      note: 'Bu yerda Uzcard va Humo saqlanadi. Ipak Yoʻli orqali toʻlaganda karta bank sahifasida kiritiladi va bizda saqlanmaydi.',
       delQ: 'Kartani olib tashlaysizmi?', delLead: '{{c}} roʻyxatdan olinadi. Keyin uni qayta qoʻshishingiz mumkin.', delYes: 'Ha, olib tashlash',
     },
     hist: {
-      title: 'Obunalar tarixi', none: 'Hali obuna sotib olinmagan.', failedNote: 'pul yechilmadi',
-      s: { active: 'Faol', queued: 'Navbatda', ended: 'Tugagan', failed: 'Oʻtmadi' },
-      note: 'Chek emailingizga yuboriladi. Soʻmdagi summa toʻlov kunidagi Markaziy bank kursi boʻyicha.',
+      title: 'Obunalar tarixi', none: 'Hali obuna sotib olinmagan.',
+      plan: 'Muddat', period: 'Davr', method: 'Toʻlov usuli', sum: 'Summa', status: 'Holat', active: 'Faol', ended: 'Tugagan',
     },
     add: {
       title: 'Karta qoʻshish', back: 'Orqaga',
@@ -2093,8 +2090,6 @@ const uz = {
       intlD: 'Bank sahifasiga oʻtasiz va kartani oʻsha yerda kiritasiz',
       sum: 'Buyurtma', plan: 'Tarif', dates: 'Davr', perMonthL: 'Oyiga', total: 'Jami',
       pay: '{{x}} toʻlash', go: 'Ipak Yoʻli sahifasiga oʻtish', processing: 'Kartadan yechilmoqda…',
-      extendNote: 'Hozirgi obunangiz {{d}} gacha. Yangi davr shundan keyin boshlanadi.',
-      after: 'Toʻlovdan soʻng Pro darhol ochiladi: Akademiyadagi barcha kurslar, Terminal Pro va AI ustoz.',
       redirect: 'Ipak Yoʻli toʻlov sahifasiga yoʻnaltirilmoqda…', redirectLead: 'Karta maʼlumotlarini bank sahifasida kiritasiz. Toʻlovdan soʻng shu sahifaga qaytasiz.',
       protoBack: 'Prototip: bank sahifasidan qaytish', protoOk: 'Toʻlov oʻtdi', protoFail: 'Toʻlov oʻtmadi',
       okTitle: 'Pro faollashdi', okLead: 'Obuna {{d}} gacha faol. Chek {{e}} manziliga yuborildi.', okLeadNoMail: 'Obuna {{d}} gacha faol.',

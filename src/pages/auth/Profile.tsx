@@ -11,7 +11,7 @@ import { initials, useAuth, type User } from '../../lib/auth'
 import { COURSES, tr } from '../academy/data'
 import { courseProgress, resumeOf, useAcademy } from '../academy/store'
 import { itemsOf } from '../academy/data'
-import { daysLeft, iso, som, useBilling, type Card, type Sub } from '../../lib/billing'
+import { daysLeft, iso, useBilling, type Card, type Sub } from '../../lib/billing'
 import { BrandMark, MethodLine } from '../billing/bits'
 
 type Tab = 'overview' | 'plan' | 'alerts' | 'settings'
@@ -175,7 +175,6 @@ function PlanStatus({ compact }: { compact?: boolean }) {
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
             <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (days / 90) * 100)}%` }} />
           </div>
-          {!compact && <p className="mt-2 text-[12.5px] text-dim">{t('me.plan.extendNote')}</p>}
         </>
       )}
       {compact && !pro && (
@@ -187,56 +186,42 @@ function PlanStatus({ compact }: { compact?: boolean }) {
   )
 }
 
-function subStatus(x: Sub, pro: boolean): 'active' | 'queued' | 'ended' | 'failed' {
-  const today = iso(TODAY)
-  if (!x.ok) return 'failed'
-  if (x.from > today) return pro ? 'queued' : 'ended'
-  if (x.to > today) return pro ? 'active' : 'ended'
-  return 'ended'
-}
-const CHIP = { active: 'bg-pos-soft text-pos', queued: 'bg-accent-soft text-accent-text', ended: 'bg-surface-2 text-mut', failed: 'bg-neg-soft text-neg' }
+const isActive = (x: Sub, pro: boolean) => pro && x.to > iso(TODAY)
 
 function CardsBox() {
   const { t } = useTranslation()
   const { cards, setMain, removeCard } = useBilling()
   const [del, setDel] = useState<Card | null>(null)
   return (
-    <Box
-      title={t('bill.cards.title')}
-      action={
-        <Link to="/profile/cards/new" className="inline-flex items-center gap-1 text-[13px] text-accent-text hover:underline">
-          <Plus size={14} strokeWidth={2} /> {t('bill.cards.add')}
-        </Link>
-      }
-    >
-      {cards.length ? (
-        <ul className="divide-y divide-line">
-          {cards.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <BrandMark brand={c.brand} />
-              <div className="min-w-0 flex-1">
-                <p className="num text-[15px]">
-                  {t(`bill.brand.${c.brand}`)} •••• {c.last4}
-                </p>
-                <p className="num text-[12.5px] text-dim">{c.exp}</p>
-              </div>
-              {c.main ? (
-                <Tag>{t('bill.main')}</Tag>
-              ) : (
-                <button type="button" onClick={() => setMain(c.id)} className="text-[13px] text-mut hover:text-ink">
-                  {t('bill.makeMain')}
-                </button>
-              )}
-              <button type="button" onClick={() => setDel(c)} aria-label={`${t('bill.remove')}: •••• ${c.last4}`} className="flex h-9 w-9 items-center justify-center rounded-lg text-dim hover:bg-surface-2 hover:text-neg">
-                <Trash2 size={15} strokeWidth={1.75} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-[14px] text-mut">{t('bill.cards.none')}</p>
-      )}
-      <p className="mt-4 text-[12.5px] leading-relaxed text-dim">{t('bill.cards.note')}</p>
+    <Box title={t('bill.cards.title')}>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((c) => (
+          <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line p-4">
+            <BrandMark brand={c.brand} />
+            <div className="min-w-0 flex-1">
+              <p className="num text-[15px]">•••• {c.last4}</p>
+              <p className="mt-0.5 text-[12.5px] text-dim">
+                {c.main ? (
+                  <span className="text-accent-text">{t('bill.main')}</span>
+                ) : (
+                  <button type="button" onClick={() => setMain(c.id)} className="hover:text-ink">
+                    {t('bill.makeMain')}
+                  </button>
+                )}
+                <span className="num"> · {c.exp}</span>
+              </p>
+            </div>
+            <button type="button" onClick={() => setDel(c)} aria-label={`${t('bill.remove')}: •••• ${c.last4}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-dim hover:bg-surface-2 hover:text-neg">
+              <Trash2 size={15} strokeWidth={1.75} />
+            </button>
+          </li>
+        ))}
+        <li>
+          <Link to="/profile/cards/new" className="flex h-full min-h-[70px] items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong p-4 text-[14px] text-mut transition-colors hover:bg-surface-2 hover:text-ink">
+            <Plus size={16} strokeWidth={2} /> {t('bill.cards.add')}
+          </Link>
+        </li>
+      </ul>
       <Sheet open={!!del} onClose={() => setDel(null)} title={t('bill.cards.delQ')}>
         <p className="text-[14.5px] leading-relaxed text-mut">{del && t('bill.cards.delLead', { c: `${t(`bill.brand.${del.brand}`)} •••• ${del.last4}` })}</p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -252,45 +237,59 @@ function CardsBox() {
   )
 }
 
+const COLS = 'sm:grid sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)_minmax(0,1.3fr)_80px_90px] sm:items-center sm:gap-4'
+
 function HistoryBox() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { pro } = usePlan()
-  const { subs } = useBilling()
+  const subs = useBilling().subs.filter((x) => x.ok)
   return (
     <Box title={t('bill.hist.title')}>
       {subs.length ? (
-        <ul className="divide-y divide-line">
-          {subs.map((x) => {
-            const st = subStatus(x, pro)
-            return (
-              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_auto] sm:items-center">
-                <div className="min-w-0">
-                  <p className="text-[15px]">Pro · {t(`pricing.periods.${x.period}`)}</p>
-                  <p className="num text-[12.5px] text-dim">
-                    {x.ok ? `${fmtDate(x.from, lang, x.from.slice(0, 4) !== x.to.slice(0, 4))} – ${fmtDate(x.to, lang, true)}` : `${fmtDate(x.paid, lang, true)} · ${t('bill.hist.failedNote')}`}
-                  </p>
-                </div>
-                <p className="num text-right text-[15px] sm:order-3">
-                  ${x.usd}
-                  <span className="block text-[11.5px] text-dim">{som(x.usd)}</span>
-                </p>
-                <p className="min-w-0 text-[13px] text-mut sm:order-2">
-                  <MethodLine m={x.method} />
-                </p>
-                <p className="text-right sm:order-4">
-                  <span className={clsx('inline-flex rounded-md px-2 py-0.5 text-[12px]', CHIP[st])}>{t(`bill.hist.s.${st}`)}</span>
-                </p>
-              </li>
-            )
-          })}
-        </ul>
+        <div>
+          <div className={clsx('hidden border-b border-line pb-2.5 text-[12px] text-dim', COLS)}>
+            <span>{t('bill.hist.plan')}</span>
+            <span>{t('bill.hist.period')}</span>
+            <span>{t('bill.hist.method')}</span>
+            <span className="text-right">{t('bill.hist.sum')}</span>
+            <span className="text-right">{t('bill.hist.status')}</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {subs.map((x) => {
+              const on = isActive(x, pro)
+              return (
+                <li key={x.id} className={clsx('grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-4 last:pb-0', COLS)}>
+                  <span className="text-[15px]">{t(`pricing.periods.${x.period}`)}</span>
+                  <span className="col-start-2 row-start-1 text-right sm:hidden">
+                    <Status on={on} />
+                  </span>
+                  <span className="num text-[13.5px] text-mut sm:text-[14px] sm:text-ink">
+                    {fmtDate(x.from, lang, true)} – {fmtDate(x.to, lang, true)}
+                  </span>
+                  <span className="num col-start-2 text-right text-[15px] sm:hidden">${x.usd}</span>
+                  <span className="col-span-2 min-w-0 text-[13.5px] text-mut sm:col-span-1">
+                    <MethodLine m={x.method} />
+                  </span>
+                  <span className="num hidden text-right text-[15px] sm:block">${x.usd}</span>
+                  <span className="hidden text-right sm:block">
+                    <Status on={on} />
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       ) : (
         <p className="text-[14px] text-mut">{t('bill.hist.none')}</p>
       )}
-      <p className="mt-4 text-[12.5px] text-dim">{t('bill.hist.note')}</p>
     </Box>
   )
+}
+
+function Status({ on }: { on: boolean }) {
+  const { t } = useTranslation()
+  return <span className={clsx('inline-flex rounded-md px-2 py-0.5 text-[12px]', on ? 'bg-pos-soft text-pos' : 'bg-surface-2 text-mut')}>{t(on ? 'bill.hist.active' : 'bill.hist.ended')}</span>
 }
 
 function PlanTab() {
@@ -299,22 +298,23 @@ function PlanTab() {
   const used = pro ? 86 : 3
   const cap = pro ? 300 : 5
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
-      <Box title={t('me.plan.title')}>
-        <PlanStatus />
-      </Box>
-      <Box title={t('me.ai.title')}>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="num text-[22px]">
-            {cap - used} <span className="text-[14px] text-mut">/ {cap}</span>
-          </p>
-          <p className="text-[13px] text-mut">{pro ? t('me.ai.pro') : t('me.ai.free')}</p>
-        </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-          <div className="h-full rounded-full bg-accent" style={{ width: `${((cap - used) / cap) * 100}%` }} />
-        </div>
-        <p className="mt-2 text-[12.5px] text-dim">{pro ? t('me.ai.proNote') : t('me.ai.freeNote')}</p>
-      </Box>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
+        <Box title={t('me.plan.title')}>
+          <PlanStatus />
+        </Box>
+        <Box title={t('me.ai.title')}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <p className="num text-[26px] leading-none">
+              {cap - used} <span className="text-[14px] text-mut">/ {cap}</span>
+            </p>
+            <p className="text-[13px] text-mut">{pro ? t('me.ai.pro') : t('me.ai.free')}</p>
+          </div>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+            <div className="h-full rounded-full bg-accent" style={{ width: `${((cap - used) / cap) * 100}%` }} />
+          </div>
+        </Box>
+      </div>
       <CardsBox />
       <HistoryBox />
     </div>
