@@ -7,7 +7,7 @@ import { btn, Tag } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { usePlan } from '../../lib/plan'
 import { fmtDate, TODAY } from '../../lib/market'
-import { iso, PLANS, som, useBilling, type Period, type Sub } from '../../lib/billing'
+import { iso, PLANS, useBilling, type Period, type Sub } from '../../lib/billing'
 import { BrandMark, methodLabel } from './bits'
 
 type Stage = 'form' | 'charging' | 'redirect' | 'result'
@@ -52,6 +52,10 @@ export default function Checkout() {
   useEffect(() => {
     if (method !== 'ipak' && !cards.some((c) => c.id === method)) setMethod(main?.id || 'ipak')
   }, [cards, method, main])
+
+  useEffect(() => {
+    if (stage !== 'form' && stage !== 'charging') window.scrollTo({ top: 0 })
+  }, [stage])
 
   useEffect(() => {
     if (stage !== 'charging') return
@@ -112,7 +116,7 @@ export default function Checkout() {
           </dl>
           {res.ok ? (
             <div className="mt-6 grid gap-2">
-              <Link to="/academy" className={btn('primary', 'lg', 'w-full')}>{t('bill.co.toAcademy')}</Link>
+              <Link to="/" className={btn('primary', 'lg', 'w-full')}>{t('bill.co.toHome')}</Link>
               <Link to="/profile?tab=plan" className={btn('ghost', 'md', 'w-full')}>{t('bill.co.toHistory')}</Link>
             </div>
           ) : (
@@ -129,7 +133,8 @@ export default function Checkout() {
     return (
       <div className="wrap pb-24 pt-10 sm:pt-16">
         <div className="mx-auto max-w-[480px] text-center">
-          <Loader2 size={28} strokeWidth={1.75} className="mx-auto animate-spin text-accent-text" />
+          <img src="/brands/ipak-yuli.png" alt={t('bill.ipak')} className="mx-auto h-10 w-auto" />
+          <Loader2 size={22} strokeWidth={1.75} className="mx-auto mt-6 animate-spin text-accent-text" />
           <h1 className="display mt-5 text-[26px] leading-tight">{t('bill.co.redirect')}</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-mut">{t('bill.co.redirectLead')}</p>
           <div className="mt-8 rounded-xl border border-dashed border-line p-4">
@@ -202,9 +207,9 @@ export default function Checkout() {
               </span>
             </Link>
             <Option on={method === 'ipak'} onPick={() => setMethod('ipak')}>
-              <BrandMark brand="intl" />
+              <BrandMark brand="ipak" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px]">{t('bill.intl')}</span>
+                <span className="block text-[15px]">{t('bill.ipak')}</span>
                 <span className="block text-[12.5px] leading-snug text-dim">{t('bill.co.intlD')}</span>
               </span>
             </Option>
@@ -235,7 +240,6 @@ export default function Checkout() {
               <span className="text-[15px] font-medium">{t('bill.co.total')}</span>
               <span className="num text-[26px] leading-none">${plan.total}</span>
             </div>
-            <p className="num mt-1.5 text-right text-[12.5px] text-dim">{card ? `${t('bill.co.charged')}: ${som(plan.total)}` : t('bill.co.intlNote')}</p>
             {extending && <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2.5 text-[12.5px] leading-relaxed text-mut">{t('bill.co.extendNote', { d: fmtDate(until!, lang, true) })}</p>}
             <button
               type="button"
