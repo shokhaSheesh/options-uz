@@ -10,6 +10,7 @@ import { usePlan } from '../../lib/plan'
 import { initials, useAuth, type User } from '../../lib/auth'
 import { COURSES, tr } from '../academy/data'
 import { courseProgress, resumeOf, useAcademy } from '../academy/store'
+import { Password } from './Login'
 import { itemsOf } from '../academy/data'
 import { daysLeft, iso, useBilling, type Card, type Sub } from '../../lib/billing'
 import { BrandMark, MethodLine } from '../billing/bits'
@@ -388,6 +389,43 @@ function AlertsTab({ u }: { u: User }) {
   )
 }
 
+function PasswordBox() {
+  const { t } = useTranslation()
+  const [cur, setCur] = useState('')
+  const [nw, setNw] = useState('')
+  const [msg, setMsg] = useState<{ ok: boolean; s: string } | null>(null)
+  return (
+    <Box title={t('me.pw.title')}>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (cur.length < 8) return setMsg({ ok: false, s: t('me.pw.wrong') })
+          if (nw.length < 8) return setMsg({ ok: false, s: t('auth.pwShort', { n: 8 }) })
+          setCur('')
+          setNw('')
+          setMsg({ ok: true, s: t('me.pw.saved') })
+        }}
+        className="grid max-w-[460px] gap-4"
+      >
+        <div>
+          <label htmlFor="cpw" className="text-[13px] text-mut">{t('me.pw.current')}</label>
+          <Password id="cpw" value={cur} onChange={(v) => (setCur(v), setMsg(null))} label={t('me.pw.current')} auto="current-password" />
+        </div>
+        <div>
+          <label htmlFor="npw2" className="text-[13px] text-mut">{t('me.pw.new')}</label>
+          <Password id="npw2" value={nw} onChange={(v) => (setNw(v), setMsg(null))} label={t('me.pw.new')} auto="new-password" />
+          <p className="mt-1.5 text-[12.5px] text-dim">{t('auth.pwHint', { n: 8 })}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className={btn('secondary', 'md')}>{t('me.pw.save')}</button>
+          {msg && <span role="status" className={clsx('text-[13px]', msg.ok ? 'text-pos' : 'text-neg')}>{msg.s}</span>}
+        </div>
+      </form>
+    </Box>
+  )
+}
+
 function SettingsTab({ u }: { u: User }) {
   const { t, i18n } = useTranslation()
   const { update, signOut } = useAuth()
@@ -430,6 +468,7 @@ function SettingsTab({ u }: { u: User }) {
           </div>
         </form>
       </Box>
+      {u.method === 'email' && <PasswordBox />}
       <Box>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
