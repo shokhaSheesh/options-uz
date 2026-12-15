@@ -8,7 +8,7 @@ import { POPULAR, findTickers, fmtDate, getTicker } from '../../lib/market'
 import { MULT, checkOpen, labelFor, netPrice, type Account, type Msg, type OLeg, type OrderKind } from './core'
 import StrikeRuler from '../../components/StrikeRuler'
 import { DEMO_TICKET, QUICK, QUICK_VIEW, chainStrikes, daysLeft, liveExpiries, prevClose, quickLegs, spotAt, type QuickId, type useDemo } from './live'
-import { Card, LegLine, MiniPayoff, pct, setCost, tone, usd } from './bits'
+import { Card, LegLine, MiniPayoff, payoffRange, pct, setCost, tone, usd } from './bits'
 import DatePicker, { fmtDay } from '../../components/DatePicker'
 import { FIRST, TODAY_STR, addDays, midOn, tradingDay } from '../historical/hist'
 
@@ -364,6 +364,7 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
     })))
   const label = legs.length ? labelFor(legs) : ''
   const hasStock = legs.some((l) => l.type === 'S')
+  const optLegs = legs.flatMap((l, i) => (l.type === 'S' ? [] : [{ i, K: l.K, type: l.type as 'C' | 'P', qty: l.qty }]))
 
   if (!legs.length)
     return (
@@ -391,28 +392,6 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
         <h3 className="min-w-0 truncate text-[15.5px] font-medium">{t(`demo.names.${label}`)} <span className="text-mut">· {tk}</span></h3>
         <button type="button" onClick={() => setTicket(EMPTY)} className="shrink-0 text-[12.5px] text-dim hover:text-ink">{t('demo.clear')}</button>
       </div>
-
-      {/* strike ruler: drag a chip to change its strike */}
-      {legs.some((l) => l.type !== 'S') && (
-        <div className="border-b border-line px-4 pb-2 pt-3 sm:px-5">
-          <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12px]">
-            <span className="text-mut">{t('demo.ruler')}</span>
-            <span className="num text-dim">
-              {t('demo.rulerSpot')} <span className="text-accent-text">${S.toFixed(2)}</span>
-            </span>
-          </div>
-          <StrikeRuler
-            strikes={ks.filter((k) => Math.abs(k / S - 1) < 0.3)}
-            spot={S}
-            legs={legs.flatMap((l, i) => (l.type === 'S' ? [] : [{ i, K: l.K, type: l.type, qty: l.qty }]))}
-            active={act}
-            onPick={setAct}
-            onChange={(i, K) => upd(i, { K })}
-            label={t('demo.ruler')}
-            spotLabel={`${t('demo.rulerSpot')} $${S.toFixed(2)}`}
-          />
-        </div>
-      )}
 
       {/* legs */}
       <ul className="grid gap-2 px-4 py-3 sm:px-5">
@@ -518,7 +497,27 @@ function TicketPanel({ d, tk, ticket, setTicket, defExp, onPlaced }: { d: Demo; 
             <Fig label={t('demo.maxProfit')} value={rp ? (isFinite(rp.maxProfit) ? usd(rp.maxProfit) : t('calc.stats.unlimited')) : '—'} cls="text-pos" />
             <Fig label={t('demo.breakeven')} value={rp && rp.breakevens.length ? rp.breakevens.slice(0, 2).map((b) => '$' + b.toFixed(2)).join(' · ') : '—'} />
           </dl>
-          {pc && rp && <div className="border-t border-line px-3 pt-2"><MiniPayoff legs={pc.legs} cost={pc.cost} spot={S} /></div>}
+          {(pc && rp) || optLegs.length ? (
+            <div className="border-t border-line px-4 pb-1 pt-2 sm:px-5">
+              {pc && rp && <MiniPayoff legs={pc.legs} cost={pc.cost} spot={S} />}
+              {optLegs.length > 0 && (
+                <>
+                  <StrikeRuler
+                    strikes={ks}
+                    spot={S}
+                    range={payoffRange(legs, S)}
+                    legs={optLegs}
+                    active={act}
+                    onPick={setAct}
+                    onChange={(i, K) => upd(i, { K })}
+                    label={t('demo.ruler')}
+                    spotLabel={`${t('demo.rulerSpot')} $${S.toFixed(2)}`}
+                  />
+                  <p className="pb-2 text-center text-[11.5px] text-dim">{t('demo.ruler')}</p>
+                </>
+              )}
+            </div>
+          ) : null}
           <div className="grid gap-1 border-t border-line px-4 py-3 text-[12.5px] sm:px-5">
             {chk.reserve > 0 && isFinite(chk.reserve) && (
               <p className="flex justify-between gap-3 text-mut"><span className="flex items-center gap-1.5">{t('demo.held')}<InfoTip text={t('demo.heldTip')} align="left" /></span><span className="num">{usd(chk.reserve)}</span></p>

@@ -18,6 +18,7 @@ export default function StrikeRuler({
   onChange,
   label,
   spotLabel,
+  range,
 }: {
   strikes: number[]
   spot: number
@@ -27,6 +28,8 @@ export default function StrikeRuler({
   onChange: (i: number, K: number) => void
   label: string
   spotLabel: string
+  /** fixed price range, e.g. the chart's above, so strikes line up with it */
+  range?: [number, number]
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(320)
@@ -43,12 +46,14 @@ export default function StrikeRuler({
 
   // the window: ±15% around the price, widened to keep every leg on the scale
   const ks = [...legs.map((l) => l.K), spot]
-  const lo0 = Math.min(spot * 0.85, ...ks)
-  const hi0 = Math.max(spot * 1.15, ...ks)
+  const lo0 = range ? range[0] : Math.min(spot * 0.85, ...ks)
+  const hi0 = range ? range[1] : Math.max(spot * 1.15, ...ks)
   const visible = strikes.filter((k) => k >= lo0 && k <= hi0)
-  const lo = visible[0] ?? lo0
-  const hi = visible[visible.length - 1] ?? hi0
-  const pad = CHIP_W / 2
+  const lo = range ? lo0 : (visible[0] ?? lo0)
+  const hi = range ? hi0 : (visible[visible.length - 1] ?? hi0)
+  const pad = range ? 0 : CHIP_W / 2
+  // chips stay inside the box even when their strike sits at the edge
+  const chipLeft = (k: number) => Math.max(-4, Math.min(w - CHIP_W + 4, x(k) - CHIP_W / 2))
   const x = (k: number) => pad + ((k - lo) / Math.max(1e-9, hi - lo)) * (w - pad * 2)
   const nearest = (px: number) => {
     const k = lo + ((px - pad) / Math.max(1, w - pad * 2)) * (hi - lo)
@@ -62,10 +67,10 @@ export default function StrikeRuler({
   const rows = new Map<number, number>()
   const ends = [-Infinity, -Infinity]
   ;[...legs].sort((a, b) => a.K - b.K).forEach((l) => {
-    const cx = x(l.K)
-    const r = cx - CHIP_W / 2 >= ends[0] + 2 ? 0 : 1
+    const cl = chipLeft(l.K)
+    const r = cl >= ends[0] + 2 ? 0 : 1
     rows.set(l.i, r)
-    ends[r] = cx + CHIP_W / 2
+    ends[r] = cl + CHIP_W
   })
   const twoRows = [...rows.values()].some((r) => r === 1)
   const chipTop = (r: number) => (twoRows ? (r === 0 ? 26 : 0) : 0)
@@ -124,7 +129,7 @@ export default function StrikeRuler({
               l.qty > 0 ? 'bg-pos text-white' : 'bg-neg text-white',
               on ? 'ring-2 ring-ink/70 ring-offset-1 ring-offset-surface' : 'opacity-85',
             )}
-            style={{ left: x(l.K) - CHIP_W / 2, top: chipTop(rows.get(l.i) ?? 0), width: CHIP_W }}
+            style={{ left: chipLeft(l.K), top: chipTop(rows.get(l.i) ?? 0), width: CHIP_W }}
           >
             {l.K}
             {l.type}

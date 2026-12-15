@@ -32,12 +32,16 @@ export function LegLine({ l, mult = 1, px, className }: { l: OLeg; mult?: number
 }
 
 /** small expiry payoff for the ticket and position cards */
+/** price range the mini chart draws; the strike ruler under it uses the same one so they line up */
+export function payoffRange(legs: OLeg[], spot: number): [number, number] {
+  const ks = legs.filter((l) => l.type !== 'S').map((l) => l.K)
+  return [Math.min(spot * 0.85, ...ks.map((k) => k * 0.96)), Math.max(spot * 1.15, ...ks.map((k) => k * 1.04))]
+}
+
 export function MiniPayoff({ legs, cost, spot, h = 96 }: { legs: OLeg[]; cost: number; spot: number; h?: number }) {
   const W = 320
   const d = useMemo(() => {
-    const ks = legs.filter((l) => l.type !== 'S').map((l) => l.K)
-    const x0 = Math.min(spot * 0.85, ...ks.map((k) => k * 0.96))
-    const x1 = Math.max(spot * 1.15, ...ks.map((k) => k * 1.04))
+    const [x0, x1] = payoffRange(legs, spot)
     const xs = Array.from({ length: 81 }, (_, i) => x0 + ((x1 - x0) * i) / 80)
     const ys = xs.map((s) => valueAt(legs, s) - cost)
     const hi = Math.max(1, ...ys)
