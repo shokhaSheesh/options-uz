@@ -21,6 +21,8 @@ import WhatIf from './pages/whatif/WhatIf'
 import Financials from './pages/financials/Financials'
 import Institutions from './pages/institutions/Institutions'
 import Terminal from './pages/terminal/Terminal'
+import Academy from './pages/academy/Academy'
+import LessonPage, { CourseRedirect } from './pages/academy/Lesson'
 
 /** Portfolio now lives inside Demo savdo; old links (and their tabs) still land in the right place */
 function PortfolioRedirect() {
@@ -67,6 +69,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/academy" element={<Academy />} />
+            <Route path="/academy/:course" element={<CourseRedirect />} />
+            <Route path="/academy/:course/:item" element={<LessonPage />} />
             <Route path="/calculator" element={<Calculator />} />
             <Route path="/earnings" element={<Scanner />} />
             <Route path="/earnings/:tk" element={<EarningsAnalysis />} />

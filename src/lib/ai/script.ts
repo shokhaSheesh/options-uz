@@ -5,8 +5,8 @@ import { getTicker, nearExp, quote, dteOf } from '../market'
 import type { OLeg } from '../../pages/demo/core'
 import type { Answer, Block, Question, Stat } from './types'
 
-export type Page = 'calc' | 'demo' | 'pf' | 'bt' | 'other'
-export const pageOf = (path: string): Page => (path.startsWith('/calculator') ? 'calc' : path.startsWith('/demo') ? 'demo' : path.startsWith('/portfolio') ? 'pf' : path.startsWith('/backtest') ? 'bt' : 'other')
+export type Page = 'calc' | 'demo' | 'pf' | 'bt' | 'acad' | 'other'
+export const pageOf = (path: string): Page => (path.startsWith('/calculator') ? 'calc' : path.startsWith('/demo') ? 'demo' : path.startsWith('/portfolio') ? 'pf' : path.startsWith('/backtest') ? 'bt' : path.startsWith('/academy') ? 'acad' : 'other')
 
 type Spec = {
   steps: string[]
@@ -34,6 +34,8 @@ const SPECS: Record<string, Spec> = {
   crush: { steps: ['learn'], act: ['earnings', '/earnings'], follow: ['ic', 'greeks'], kw: ['crush', 'iv', 'краш', 'волатил', 'volatil', 'earning', 'отчет', 'отчёт', 'hisobot'] },
   greeks: { steps: ['learn'], follow: ['ic', 'crush'], kw: ['greek', 'delta', 'gamma', 'vega', 'грек', 'дельт', 'грек', 'grek'] },
   // answers to attachments (not matched from text)
+  acadLesson: { steps: ['lesson', 'learn'], card: 'bcs', act: ['calc', '/calculator'], follow: ['acadPath', 'greeks'], kw: ['lesson', 'explain', 'simpl', 'урок', 'объясн', 'проще', 'dars', 'tushuntir', 'oddiy'] },
+  acadPath: { steps: ['course'], act: ['academy', '/academy'], follow: ['acadLesson', 'crush'], kw: ['course', 'start', 'order', 'курс', 'порядок', 'kurs', 'qaysi', 'tartib'] },
   img: { steps: ['image', 'calc'], stats: [['maxProfit', '+$612', 'pos'], ['maxLoss', '−$388', 'neg'], ['be', '$233.88'], ['pop', '41%']], card: 'bcs', follow: ['calcDrop', 'greeks'], kw: [] },
   file: { steps: ['file'], stats: [['rows', '24'], ['wins', '15 / 24'], ['net', '+$1,240', 'pos'], ['comm', '$87']], act: ['results', '/demo?tab=results'], follow: ['demoReview', 'demoStart'], kw: [] },
 }
@@ -43,6 +45,7 @@ const BY_PAGE: Record<Page, string[]> = {
   demo: ['demoHold', 'demoReview', 'demoStart'],
   pf: ['pfRisk', 'pfCrash', 'pfHedge', 'pfTheta'],
   bt: ['btExplain', 'btStart'],
+  acad: ['acadLesson', 'acadPath'],
   other: [],
 }
 const GENERAL = ['ic', 'crush', 'greeks']
