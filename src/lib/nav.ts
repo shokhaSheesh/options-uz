@@ -1,10 +1,10 @@
 import {
-  Calculator, History, FlaskConical, LineChart, Wallet, PieChart, Users, Sparkles,
+  Calculator, History, FlaskConical, LineChart, Wallet, Users, Sparkles,
   ScanSearch, ShieldAlert, FileBarChart, Landmark, GraduationCap, type LucideIcon,
 } from 'lucide-react'
 
 export type NavKey =
-  | 'academy' | 'calculator' | 'demo' | 'portfolio' | 'earnings' | 'journal'
+  | 'academy' | 'calculator' | 'demo' | 'earnings' | 'journal'
   | 'scanners' | 'risk' | 'financials' | 'institutions' | 'historical' | 'backtest' | 'whatif'
 
 /** top: shown as a direct link in the desktop header */
@@ -23,7 +23,6 @@ export const NAV: NavGroup[] = [
       { key: 'academy', path: '/academy', icon: GraduationCap, top: true },
       { key: 'calculator', path: '/calculator', icon: Calculator, top: true },
       { key: 'demo', path: '/demo', icon: Wallet, top: true },
-      { key: 'portfolio', path: '/portfolio', icon: PieChart },
       { key: 'earnings', path: '/earnings', icon: Sparkles, pro: true, exclusive: true, top: true },
       { key: 'journal', path: '/journal', icon: Users, top: true },
     ],

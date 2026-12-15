@@ -194,7 +194,7 @@ export default function EarningsAnalysis() {
                   <button type="button" onClick={() => nav(toCalc(x, cur, basis))} className={btn('primary', 'md')}>
                     {t('er.a.toCalc')} <ArrowRight size={15} strokeWidth={2} />
                   </button>
-                  <Link to="/portfolio" className={btn('secondary', 'md')}>{t('calc.tools.portfolio')}</Link>
+                  <Link to="/demo" className={btn('secondary', 'md')}>{t('calc.tools.portfolio')}</Link>
                   <Link to="/historical" className={btn('ghost', 'md')}>{t('er.a.toHist')}</Link>
                 </div>
               </Card>

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import { AssistantProvider } from './components/Assistant'
@@ -9,7 +9,6 @@ import Placeholder from './pages/Placeholder'
 import Calculator from './pages/calculator/Calculator'
 import Scanner from './pages/earnings/Scanner'
 import Demo from './pages/demo/Demo'
-import Portfolio from './pages/portfolio/Portfolio'
 import EarningsAnalysis from './pages/earnings/EarningsAnalysis'
 import States from './pages/states/States'
 import Backtest from './pages/backtest/Backtest'
@@ -22,6 +21,14 @@ import WhatIf from './pages/whatif/WhatIf'
 import Financials from './pages/financials/Financials'
 import Institutions from './pages/institutions/Institutions'
 import Terminal from './pages/terminal/Terminal'
+
+/** Portfolio now lives inside Demo savdo; old links (and their tabs) still land in the right place */
+function PortfolioRedirect() {
+  const [sp] = useSearchParams()
+  const tab = sp.get('tab')
+  const to = tab === 'positions' ? '/demo?tab=positions' : tab === 'journal' ? '/demo?tab=results' : tab === 'risk' || tab === 'protect' ? `/demo?tab=portfolio&view=${tab}` : '/demo?tab=portfolio'
+  return <Navigate to={to} replace />
+}
 
 function ScrollTop() {
   const { pathname, hash } = useLocation()
@@ -64,7 +71,7 @@ export default function App() {
             <Route path="/earnings" element={<Scanner />} />
             <Route path="/earnings/:tk" element={<EarningsAnalysis />} />
             <Route path="/demo" element={<Demo />} />
-            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/portfolio" element={<PortfolioRedirect />} />
             <Route path="/historical" element={<Historical />} />
             <Route path="/scanners" element={<Scanners />} />
             <Route path="/journal" element={<Journal />} />

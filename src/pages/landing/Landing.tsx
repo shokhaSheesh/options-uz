@@ -39,7 +39,7 @@ function Hero() {
 }
 
 /* ── Tools: grouped by the step of the job they do ── */
-const STAGES: NavKey[][] = [['earnings'], ['calculator'], ['historical', 'backtest'], ['demo', 'portfolio', 'risk']]
+const STAGES: NavKey[][] = [['earnings'], ['calculator'], ['historical', 'backtest'], ['demo', 'risk']]
 
 function Tools() {
   const { t } = useTranslation()

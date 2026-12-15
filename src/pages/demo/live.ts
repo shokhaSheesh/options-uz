@@ -88,6 +88,8 @@ export function quickLegs(id: QuickId, tk: string, exp: string, now: number): OL
 
 /* ── account hook ── */
 const KEY = 'ouz_demo_v1'
+/** Calculator → Demo hand-off: { tk, legs: OLeg[] } waiting to be loaded into the order ticket */
+export const DEMO_TICKET = 'ouz_demo_ticket'
 const load = (): Account | null => {
   try {
     const a = JSON.parse(localStorage.getItem(KEY) || 'null')

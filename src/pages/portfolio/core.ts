@@ -16,7 +16,10 @@ export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + 
 
 export type PLeg = { type: OptType; side: 1 | -1; qty: number; K: number; exp: string; price: number; exit?: number }
 export type Position = { id: string; tk: string; opened: string; closed?: string; legs: PLeg[]; comm: number; note: string; source: 'sample' | 'calculator' | 'manual' }
-export type Portfolio = { v: 1; name: string; start: number; positions: Position[]; snapshots: { d: string; v: number }[] }
+/** cash / realized: when the portfolio comes from the demo account, its own numbers are used as they are */
+export type Portfolio = { v: 1; name: string; start: number; positions: Position[]; snapshots: { d: string; v: number }[]; cash?: number; realized?: number }
+/** Optional market: the demo account's live prices, so both views show the same numbers */
+export type Mkt = { spot: (tk: string) => number; mid: (tk: string, l: PLeg) => number | null }
 
 export const BETA: Record<string, number> = { AAPL: 1.1, SPY: 1, QQQ: 1.15, TSLA: 2.1, NVDA: 1.8, MSFT: 1.0, AMZN: 1.25, META: 1.3, AMD: 1.7, KO: 0.55, SPX: 1, COST: 0.8, ORCL: 1.05, ADBE: 1.2, LEN: 1.4, MU: 1.6, GIS: 0.35, FDX: 1.15, NKE: 1.05, PAYX: 0.9 }
 export const SECTOR: Record<string, string> = { AAPL: 'tech', MSFT: 'tech', NVDA: 'tech', AMD: 'tech', ORCL: 'tech', ADBE: 'tech', MU: 'tech', META: 'comm', AMZN: 'consumer', TSLA: 'consumer', NKE: 'consumer', COST: 'staples', KO: 'staples', GIS: 'staples', LEN: 'consumer', FDX: 'industrial', PAYX: 'industrial', SPY: 'index', QQQ: 'index', SPX: 'index' }
@@ -29,14 +32,14 @@ const dteOf = (exp: string, from = todayStr) => Math.max(0, daysBetween(from, ex
 
 /* ── valuation ── */
 type Mark = { mark: number; iv: number; d: number; g: number; t: number; v: number; spread: number | null }
-function markLeg(tk: string, l: PLeg, S: number, dte: number): Mark {
+function markLeg(tk: string, l: PLeg, S: number, dte: number, live?: number | null): Mark {
   if (l.type === 'S') return { mark: S, iv: 0, d: 1, g: 0, t: 0, v: 0, spread: null }
   const t0 = getTicker(tk)!
-  const q = S === t0.S ? quote(t0, l.type, l.K, dte) : null
+  const q = live == null && S === t0.S ? quote(t0, l.type, l.K, dte) : null
   const iv = ivAt({ ...t0, S }, l.K, Math.max(dte, 1)) / 100
   const T = Math.max(dte, 0.25) / 365
   const g = bs(l.type, S, l.K, T, iv, r)
-  const mark = q ? q.mid : dte <= 0 ? intrinsic(l.type, S, l.K) : price(l.type, S, l.K, T, iv, r, isAmerican(tk))
+  const mark = live != null ? live : q ? q.mid : dte <= 0 ? intrinsic(l.type, S, l.K) : price(l.type, S, l.K, T, iv, r, isAmerican(tk))
   return { mark, iv, d: g.d, g: g.g, t: g.t, v: g.v, spread: q && q.mid > 0 ? (q.ask - q.bid) / q.mid : null }
 }
 
@@ -57,13 +60,13 @@ export type Val = {
   greeks: { delta: number; gamma: number; theta: number; vega: number; dollarDelta: number }
   marks: Mark[]
 }
-export function value(p: Position): Val {
+export function value(p: Position, mkt?: Mkt): Val {
   const t = getTicker(p.tk)!
-  const S = t.S
-  const prev = S / (1 + t.chg / 100)
+  const S = mkt ? mkt.spot(p.tk) : t.S
+  const prev = t.S / (1 + t.chg / 100)
   const optExp = p.legs.filter((l) => l.type !== 'S').map((l) => l.exp).sort()
   const dte = optExp.length ? dteOf(optExp[0]) : null
-  const marks = p.legs.map((l) => markLeg(p.tk, l, S, l.type === 'S' ? 0 : dteOf(l.exp)))
+  const marks = p.legs.map((l) => markLeg(p.tk, l, S, l.type === 'S' ? 0 : dteOf(l.exp), mkt?.mid(p.tk, l)))
   const cost = sum(p.legs.map((l) => units(l) * l.price))
   const mv = sum(p.legs.map((l, i) => units(l) * marks[i].mark))
   const yday = sum(p.legs.map((l) => units(l) * markLeg(p.tk, l, prev, l.type === 'S' ? 0 : dteOf(l.exp) + 1).mark))
@@ -85,11 +88,12 @@ export function value(p: Position): Val {
 }
 export const realized = (p: Position) => sum(p.legs.map((l) => units(l) * ((l.exit ?? 0) - l.price))) - p.comm
 
-export function summarize(pf: Portfolio) {
+export function summarize(pf: Portfolio, mkt?: Mkt) {
   const open = pf.positions.filter((p) => !p.closed)
   const closed = pf.positions.filter((p) => p.closed)
-  const vals = open.map(value)
-  const cash = pf.start - sum(open.map((p) => sum(p.legs.map((l) => units(l) * l.price)) + p.comm)) + sum(closed.map(realized))
+  const vals = open.map((p) => value(p, mkt))
+  const done = pf.realized ?? sum(closed.map(realized))
+  const cash = pf.cash ?? pf.start - sum(open.map((p) => sum(p.legs.map((l) => units(l) * l.price)) + p.comm)) + done
   const mv = sum(vals.map((v) => v.mv))
   const nlv = cash + mv
   const g = { delta: 0, gamma: 0, theta: 0, vega: 0, dollarDelta: 0, bwd: 0 }
@@ -120,7 +124,7 @@ export function summarize(pf: Portfolio) {
     mv,
     nlv,
     unrealized: sum(vals.map((v) => v.pnl)),
-    realized: sum(closed.map(realized)),
+    realized: done,
     today: sum(vals.map((v) => v.today)),
     greeks: { ...g, spyShares: g.bwd / spy },
     byTicker: group((v) => v.tk),

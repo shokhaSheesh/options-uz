@@ -11,8 +11,9 @@ import { signed, tone, usd } from './bits'
 import Trade from './Trade'
 import { AskButton } from '../../components/Assistant'
 import { Orders, Positions, Results, Settings } from './Book'
+import PortfolioTab from '../portfolio/Analysis'
 
-const TABS = ['trade', 'positions', 'orders', 'results', 'settings'] as const
+const TABS = ['trade', 'positions', 'portfolio', 'orders', 'results', 'settings'] as const
 type Tab = (typeof TABS)[number]
 
 export default function Demo() {
@@ -71,7 +72,7 @@ function Workspace({ d }: { d: ReturnType<typeof useDemo> }) {
   const a = d.acct as Account
   const [sp, setSp] = useSearchParams()
   const tab: Tab = (TABS as readonly string[]).includes(sp.get('tab') ?? '') ? (sp.get('tab') as Tab) : 'trade'
-  const go = (x: Tab) => setSp(x === 'trade' ? {} : { tab: x }, { replace: true })
+  const go = (x: Tab) => (setSp(x === 'trade' ? {} : { tab: x }, { replace: true }), window.scrollTo({ top: 0 }))
 
   const eq = equity(a, d.ctx)
   const held = totalReserve(a, d.ctx.spotOf)
@@ -128,6 +129,7 @@ function Workspace({ d }: { d: ReturnType<typeof useDemo> }) {
       <div className="mt-5">
         {tab === 'trade' && <Trade d={d} first={!a.history.length && !a.groups.length} />}
         {tab === 'positions' && <Positions d={d} toTrade={() => go('trade')} />}
+        {tab === 'portfolio' && <PortfolioTab a={a} ctx={d.ctx} toPositions={() => go('positions')} toTrade={() => go('trade')} />}
         {tab === 'orders' && <Orders d={d} />}
         {tab === 'results' && <Results d={d} />}
         {tab === 'settings' && <Settings d={d} />}

@@ -7,6 +7,7 @@ import { btn } from '../../components/ui'
 import { InfoTip, Segmented, Slider } from '../../components/controls'
 import { EXPIRIES, POPULAR, TODAY, fmtDate, getTicker } from '../../lib/market'
 import { useAssistant } from '../../lib/ai/context'
+import { DEMO_TICKET } from '../demo/live'
 import { analyze, detect, dirOf, money, prem, profitZone, px, units, type Analysis, type Ctx } from './model'
 import { useCalc, type Calc } from './useCalc'
 import { AddLegMenu, StrategyGrid, StrategyMenu, TickerSearch, ViewGlyph } from './Pickers'
@@ -166,12 +167,11 @@ export default function Calculator() {
       <ToolBtn icon={<Sparkles size={15} strokeWidth={1.75} />} label={t('calc.tools.ai')} disabled={!st.legs.length} onClick={() => ai.ask('calcReview')} />
       {st.legs.length > 0 && (
         <Link
-          to="/portfolio"
+          to="/demo"
           onClick={() => {
-            if (!ctx) return
-            const legs = st.legs.filter((l) => !l.off).map((l) => ({ type: l.type, side: l.side, qty: l.qty, K: l.K, exp: l.exp, price: +prem(ctx, l).toFixed(2) }))
+            const legs = st.legs.filter((l) => !l.off).map((l) => ({ type: l.type, K: l.K, exp: l.exp, qty: l.side * l.qty }))
             try {
-              localStorage.setItem('ouz_pf_add', JSON.stringify({ tk: st.tk, legs }))
+              localStorage.setItem(DEMO_TICKET, JSON.stringify({ tk: st.tk, legs }))
             } catch {
               /* ignore */
             }

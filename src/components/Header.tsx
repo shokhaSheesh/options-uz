@@ -176,7 +176,7 @@ export default function Header() {
           <Logo />
           <nav aria-label="Main" className="hidden items-center xl:flex">
             {TOP_ITEMS.map((it) => (
-              <NavLink key={it.key} to={it.path} className={({ isActive }) => linkCls(isActive || (it.key === 'demo' && pathname === '/portfolio'))}>
+              <NavLink key={it.key} to={it.path} className={({ isActive }) => linkCls(isActive)}>
                 {t(`nav.top.${it.key}`)}
               </NavLink>
             ))}

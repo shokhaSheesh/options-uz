@@ -6,7 +6,7 @@ import { btn } from '../../components/ui'
 import { InfoTip, Segmented, Select, Sheet, Stepper, usePhone } from '../../components/controls'
 import { POPULAR, findTickers, fmtDate, getTicker } from '../../lib/market'
 import { MULT, checkOpen, labelFor, netPrice, type Account, type Msg, type OLeg, type OrderKind } from './core'
-import { QUICK, QUICK_VIEW, chainStrikes, daysLeft, liveExpiries, prevClose, quickLegs, spotAt, type QuickId, type useDemo } from './live'
+import { DEMO_TICKET, QUICK, QUICK_VIEW, chainStrikes, daysLeft, liveExpiries, prevClose, quickLegs, spotAt, type QuickId, type useDemo } from './live'
 import { Card, LegLine, MiniPayoff, pct, setCost, tone, usd } from './bits'
 
 type Demo = ReturnType<typeof useDemo>
@@ -36,6 +36,26 @@ export default function Trade({ d, first }: { d: Demo; first: boolean }) {
   const chg = S / prevClose(tk) - 1
 
   const show = () => (phone ? setSheet(true) : ticketRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+
+  // Strategy sent over from the Calculator: load it into the ticket once, snapping expiries to ones the demo lists
+  useEffect(() => {
+    const raw = localStorage.getItem(DEMO_TICKET)
+    if (!raw) return
+    localStorage.removeItem(DEMO_TICKET)
+    try {
+      const h = JSON.parse(raw) as { tk: string; legs: OLeg[] }
+      if (!getTicker(h.tk) || !h.legs?.length || !exps.length) return
+      const gap = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b))
+      const near = (e: string) => exps.reduce((b, x) => (gap(x.date, e) < gap(b, e) ? x.date : b), exps[0].date)
+      setTkRaw(h.tk)
+      localStorage.setItem('ouz_demo_tk', h.tk)
+      setTicket({ ...EMPTY, legs: h.legs.map((l) => ({ ...l, exp: near(l.exp) })) })
+      setTimeout(show, 50)
+    } catch {
+      /* ignore */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const pickQuick = (id: QuickId) => {
     setTicket({ ...EMPTY, legs: quickLegs(id, tk, exp, d.now) })
     show()
