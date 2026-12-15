@@ -2,16 +2,18 @@ import { clsx } from 'clsx'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Bookmark, Link2, Minus, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react'
-import { btn } from '../../components/ui'
+import { Bookmark, Link2, Lock, Minus, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { btn, Tag } from '../../components/ui'
 import { InfoTip, Segmented, Slider } from '../../components/controls'
 import { EXPIRIES, POPULAR, TODAY, fmtDate, getTicker } from '../../lib/market'
 import { useAssistant } from '../../lib/ai/context'
+import { usePlan } from '../../lib/plan'
 import { DEMO_TICKET } from '../demo/live'
 import { analyze, detect, dirOf, money, prem, profitZone, px, units, type Analysis, type Ctx } from './model'
 import { useCalc, type Calc } from './useCalc'
 import { AddLegMenu, StrategyGrid, StrategyMenu, TickerSearch, ViewGlyph } from './Pickers'
 import PayoffChart from './PayoffChart'
+import CalcModes from '../../components/CalcModes'
 import LegsPanel from './LegsPanel'
 import { Heatmap, Reactions, Summary } from './Insights'
 
@@ -186,6 +188,7 @@ export default function Calculator() {
 
   return (
     <div className="wrap pb-20 pt-5">
+      <CalcModes className="mb-4" />
       {/* top bar */}
       {ctx && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line pb-4 lg:flex-nowrap">
@@ -245,6 +248,43 @@ export default function Calculator() {
 
       <Toast msg={toast} />
     </div>
+  )
+}
+
+/* Greeks are a Pro feature (client, 10 Dec): free users see what they are, blurred, with the way to open them */
+function GreeksCard({ c }: { c: Ctx }) {
+  const { t } = useTranslation()
+  const { pro, setPro } = usePlan()
+  return (
+    <Card className="relative overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-line px-4 py-3.5 sm:px-5">
+        <h2 className="text-[15px] font-medium">{t('calc.greeks.title')}</h2>
+        <InfoTip text={t('calc.greeks.tip')} align="right" />
+        {pro ? (
+          <button type="button" onClick={() => setPro(false)} className="ml-auto text-[11.5px] text-dim hover:text-ink">{t('calc.lock.asFree')}</button>
+        ) : (
+          <span className="ml-auto"><Tag pro>Pro</Tag></span>
+        )}
+      </div>
+      {pro ? (
+        <Reactions c={c} />
+      ) : (
+        <div className="relative">
+          <div aria-hidden className="pointer-events-none select-none blur-[5px]">
+            <Reactions c={c} />
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/70 px-5 text-center">
+            <Lock size={18} strokeWidth={1.75} className="text-dim" />
+            <p className="text-[14px] font-medium">{t('calc.lock.title')}</p>
+            <p className="max-w-[300px] text-[12.5px] leading-snug text-mut">{t('calc.lock.lead')}</p>
+            <div className="mt-1 flex flex-wrap justify-center gap-2">
+              <Link to="/pricing" className={btn('primary', 'sm')}>{t('calc.lock.cta')}</Link>
+              <button type="button" onClick={() => setPro(true)} className={btn('ghost', 'sm')}>{t('calc.lock.asPro')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Card>
   )
 }
 
@@ -316,9 +356,8 @@ function Workspace({ c, A, E, calc, lang }: { c: Ctx; A: Analysis; E: number; ca
                 {t(`calc.dirs.${view}`)}
               </span>
             )}
-            <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center">
+            <div className="w-full sm:ml-auto sm:w-auto">
               <StrategyMenu t={c.t} active={st.active} onPick={calc.preset} />
-              <AddLegMenu onAdd={calc.addLeg} />
             </div>
           </div>
 
@@ -408,13 +447,7 @@ function Workspace({ c, A, E, calc, lang }: { c: Ctx; A: Analysis; E: number; ca
               <Summary c={c} A={A} />
             </Card>
 
-            <Card>
-              <div className="flex items-center gap-2 border-b border-line px-4 py-3.5 sm:px-5">
-                <h2 className="text-[15px] font-medium">{t('calc.greeks.title')}</h2>
-                <InfoTip text={t('calc.greeks.tip')} align="right" />
-              </div>
-              <Reactions c={c} />
-            </Card>
+            <GreeksCard c={c} />
         </div>
         </div>
 

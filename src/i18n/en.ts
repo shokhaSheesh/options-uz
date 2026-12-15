@@ -198,7 +198,9 @@ const en: Dict = {
     source: 'Market data: Unusual Whales',
     rights: '© 2026 options.uz',
   },
+  calcModes: { label: 'Calculator mode', now: 'Today’s prices', past: 'On a past date' },
   calc: {
+    lock: { title: 'The Greeks open with Pro', lead: 'They show in dollars how the trade changes when the price, time or volatility moves.', cta: 'About Pro', asPro: 'View as Pro (prototype)', asFree: 'View as free' },
     title: 'Options calculator',
     search: 'Search: AAPL, Apple, Coca-Cola',
     noResults: 'No matches. Try a ticker like AAPL.',
@@ -339,6 +341,7 @@ const en: Dict = {
       ivHint: 'Higher volatility makes options more expensive.',
     },
     legs: {
+      addHere: 'Add a leg: a call, a put or stock',
       title: 'Your trade',
       qty: 'Qty',
       strike: 'Strike',
@@ -1089,7 +1092,7 @@ const en: Dict = {
       pfRisk: {
         intro: 'Your risk score is **42 of 100**, medium. The biggest factor is **too much in one sector**: technology is 82% of the money at risk.',
         list: ['If tech has a bad week, AAPL, NVDA, AMD, ORCL and MSFT tend to fall together.', 'Second: the **AMD sold put** expires soon and is close to the strike.', 'Third: **ORCL reports earnings** before your straddle expires. Prices can swing hard after the report.'],
-        outro: 'What you can do: add positions outside tech, or protect with an index fund such as SPY.',
+        outro: 'This kind of risk is usually lowered by mixing sectors or hedging with an index fund such as SPY. This is an explanation, not a recommendation.',
       },
       pfCrash: {
         intro: 'If the market falls 15%, with each stock moving by its usual sensitivity and volatility up 10 points, the portfolio would lose about **$8,420**.',

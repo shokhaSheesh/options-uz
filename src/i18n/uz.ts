@@ -196,7 +196,9 @@ const uz = {
     source: 'Bozor maʼlumotlari: Unusual Whales',
     rights: '© 2026 options.uz',
   },
+  calcModes: { label: 'Kalkulyator rejimi', now: 'Bugungi narxlar', past: 'Oʻtgan sanada' },
   calc: {
+    lock: { title: 'Greklar Pro bilan ochiladi', lead: 'Narx, vaqt yoki volatillik oʻzgarganda savdo qanchaga oʻzgarishini dollarda koʻrsatadi.', cta: 'Pro haqida', asPro: 'Pro sifatida koʻrish (prototip)', asFree: 'Bepul sifatida koʻrish' },
     title: 'Option kalkulyatori',
     search: 'Qidiruv: AAPL, Apple, Coca-Cola',
     noResults: 'Topilmadi. AAPL kabi tikerni kiritib koʻring.',
@@ -337,6 +339,7 @@ const uz = {
       ivHint: 'Volatillik oshsa, optionlar qimmatlashadi.',
     },
     legs: {
+      addHere: 'Yana oyoq qoʻshish: call, put yoki aksiya',
       title: 'Bitimingiz',
       qty: 'Soni',
       strike: 'Strike',
@@ -1087,7 +1090,7 @@ const uz = {
       pfRisk: {
         intro: 'Risk bahongiz **100 dan 42**, oʻrtacha. Eng katta omil: **bitta sohaga haddan tashqari koʻp**. Riskdagi pulning 82% i texnologiyada.',
         list: ['Texnologiya uchun yomon hafta boʻlsa, AAPL, NVDA, AMD, ORCL va MSFT odatda birga tushadi.', 'Ikkinchisi: **AMD sotilgan put** muddati yaqin va strayk narxiga yaqin.', 'Uchinchisi: straddle muddati tugashidan oldin **ORCL hisobot beradi**. Hisobotdan keyin narx keskin oʻzgarishi mumkin.'],
-        outro: 'Nima qilish mumkin: texnologiyadan tashqari pozitsiyalar qoʻshing yoki SPY kabi indeks fondi bilan himoyalang.',
+        outro: 'Bunday riskni odatda sohalarni aralashtirish yoki indeks fondi (masalan SPY) orqali himoya kamaytiradi. Bu tushuntirish, tavsiya emas.',
       },
       pfCrash: {
         intro: 'Bozor 15% tushsa (har bir aksiya odatdagi sezgirligi boʻyicha, volatillik 10 punkt oshganda), portfel taxminan **$8 420** yoʻqotadi.',

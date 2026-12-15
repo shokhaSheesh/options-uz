@@ -135,13 +135,14 @@ function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean })
     { to: '/calculator', label: t('tabs.calc'), icon: Calculator },
     { to: '/demo', label: t('tabs.demo'), icon: Wallet },
   ]
-  const inTabs = tabs.some((x) => x.to === pathname)
+  const isOn = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to) || (to === '/calculator' && pathname.startsWith('/historical')))
+  const inTabs = tabs.some((x) => isOn(x.to))
   const item = (on: boolean) => clsx('flex flex-1 flex-col items-center justify-center gap-1 pt-2 text-[10.5px] leading-none transition-colors', on ? 'text-accent-text' : 'text-dim')
   return (
     <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
       <div className="flex h-[58px] items-stretch">
         {tabs.map((x) => {
-          const on = pathname === x.to && !moreOpen
+          const on = isOn(x.to) && !moreOpen
           return (
             <Link key={x.to} to={x.to} className={item(on)} aria-current={on ? 'page' : undefined}>
               <x.icon size={21} strokeWidth={on ? 2 : 1.6} />
@@ -176,7 +177,7 @@ export default function Header() {
           <Logo />
           <nav aria-label="Main" className="hidden items-center xl:flex">
             {TOP_ITEMS.map((it) => (
-              <NavLink key={it.key} to={it.path} className={({ isActive }) => linkCls(isActive)}>
+              <NavLink key={it.key} to={it.path} className={({ isActive }) => linkCls(isActive || (it.key === 'calculator' && pathname.startsWith('/historical')))}>
                 {t(`nav.top.${it.key}`)}
               </NavLink>
             ))}

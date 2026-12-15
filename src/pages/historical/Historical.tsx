@@ -1,3 +1,4 @@
+import CalcModes from '../../components/CalcModes'
 import { clsx } from 'clsx'
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -71,7 +72,8 @@ export default function Historical() {
   ]
 
   return (
-    <div className="wrap pb-24 pt-5 sm:pt-8">
+    <div className="wrap pb-24 pt-5">
+      <CalcModes className="mb-5" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-semibold leading-none sm:text-[30px]">{t('hc.title')}</h1>

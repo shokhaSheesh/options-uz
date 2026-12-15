@@ -22,6 +22,8 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'academy', path: '/academy', icon: GraduationCap, top: true },
       { key: 'calculator', path: '/calculator', icon: Calculator, top: true },
+      // the historical calculator is a mode of the Calculator (Hozir | Tarixda), not a Terminal tool
+      { key: 'historical', path: '/historical', icon: History, pro: true },
       { key: 'demo', path: '/demo', icon: Wallet, top: true },
       { key: 'journal', path: '/journal', icon: Users },
     ],
@@ -34,7 +36,6 @@ export const NAV: NavGroup[] = [
       { key: 'risk', path: '/risk', icon: ShieldAlert },
       { key: 'financials', path: '/financials', icon: FileBarChart, pro: true },
       { key: 'institutions', path: '/institutions', icon: Landmark, pro: true },
-      { key: 'historical', path: '/historical', icon: History, pro: true },
       { key: 'backtest', path: '/backtest', icon: LineChart, pro: true },
       { key: 'whatif', path: '/what-if', icon: FlaskConical },
     ],

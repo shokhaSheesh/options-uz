@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { roundK, strikeStep } from '../../lib/market'
-import { money, pl, type Analysis, type Ctx, type Leg } from './model'
+import StrikeRuler from '../../components/StrikeRuler'
+import { money, pl, type Analysis, type Ctx } from './model'
 
 type Props = {
   c: Ctx
@@ -11,8 +12,7 @@ type Props = {
   onDrag: (id: string, K: number) => void
 }
 
-const PAD = { l: 58, r: 14, t: 14, b: 30 }
-const LANE = 26 // strike marker lane height under the axis
+const PAD = { l: 58, r: 14, t: 14, b: 8 } // price axis lives in the strike ruler under the chart
 
 function niceStep(span: number) {
   const raw = span / 5
@@ -32,6 +32,7 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
   const [W, setW] = useState(800)
   const [hover, setHover] = useState<number | null>(null) // x in px
   const [drag, setDrag] = useState<string | null>(null)
+  const [active, setActive] = useState<number | null>(0)
   const [frozen, setFrozen] = useState(halfProp)
   const half = drag ? frozen : halfProp // keep the x scale still while a strike is dragged
 
@@ -44,8 +45,8 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
   }, [])
 
   const narrow = W < 560
-  const H = narrow ? 300 : 380
-  const plotB = H - PAD.b - LANE
+  const H = narrow ? 252 : 332
+  const plotB = H - PAD.b
   const S = c.t.S
   const x0 = S * (1 - half)
   const x1 = S * (1 + half)
@@ -85,49 +86,11 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
 
   const yTicks: number[] = []
   for (let v = lo; v <= hi + 1e-9; v += yStep) yTicks.push(v)
-  const xStep = niceStep(x1 - x0)
-  const xTicks: number[] = []
-  for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1; v += xStep) xTicks.push(+v.toFixed(2))
-
-  // strike markers, stacked when strikes coincide
+  // strikes on the ruler under the chart: the same price range, so each chip sits under its strike
   const opt = c.st.legs.filter((l) => l.type !== 'S' && !l.off)
-  const seen = new Map<number, number>()
-  const markers = opt.map((l) => {
-    const n = seen.get(l.K) ?? 0
-    seen.set(l.K, n + 1)
-    return { l, stack: n }
-  })
-
-  // drag
-  const dragRef = useRef<{ id: string } | null>(null)
-  useEffect(() => {
-    if (!drag) return
-    const step = strikeStep(S)
-    const move = (e: PointerEvent) => {
-      const r = svg.current?.getBoundingClientRect()
-      if (!r || !dragRef.current) return
-      const K = roundK(inv(e.clientX - r.left), step)
-      onDrag(dragRef.current.id, +K.toFixed(2))
-    }
-    const up = () => {
-      setDrag(null)
-      dragRef.current = null
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-    }
-  })
-  const startDrag = (l: Leg, e: React.PointerEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    onDragStart()
-    setFrozen(halfProp)
-    dragRef.current = { id: l.id }
-    setDrag(l.id)
-  }
+  const kStep = strikeStep(S)
+  const ks: number[] = []
+  for (let k = roundK(x0, kStep); k <= x1 + 1e-9; k += kStep) if (k >= x0 - 1e-9) ks.push(+k.toFixed(2))
 
   // hover readout
   const hx = hover != null ? inv(hover) : null
@@ -172,11 +135,6 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
             </text>
           </g>
         ))}
-        {xTicks.map((x) => (
-          <text key={x} x={sx(x)} y={H - 8} textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fill="var(--dim)">
-            {x >= 1000 ? x.toFixed(0) : +x.toFixed(2)}
-          </text>
-        ))}
 
         <g clipPath="url(#pc-plot)">
           <path d={area} fill="var(--pos)" fillOpacity=".12" clipPath="url(#pc-up)" />
@@ -200,34 +158,6 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
           </text>
         </g>
 
-        {/* strike marker lane */}
-        <line x1={PAD.l} x2={W - PAD.r} y1={plotB + 0.5} y2={plotB + 0.5} stroke="var(--line)" />
-        {markers.map(({ l, stack }) => {
-          const x = sx(l.K)
-          if (x < PAD.l - 2 || x > W - PAD.r + 2) return null
-          const lab = `${l.side > 0 ? '+' : '−'}${l.qty > 1 ? l.qty : ''}${l.type}`
-          const w = 14 + lab.length * 6.5
-          const y = plotB + 5 // stacked legs at the same strike are offset sideways
-          const dx = stack * (w + 2)
-          return (
-            <g
-              key={l.id}
-              transform={`translate(${x - w / 2 + dx},${y})`}
-              onPointerDown={(e) => startDrag(l, e)}
-              className="cursor-ew-resize"
-              role="slider"
-              aria-label={`${lab} ${l.K}`}
-              aria-valuenow={l.K}
-            >
-              <line x1={w / 2 - dx} x2={w / 2 - dx} y1={-5 - (plotB - PAD.t)} y2={-5} stroke={l.side > 0 ? 'var(--pos)' : 'var(--neg)'} strokeOpacity={drag === l.id ? 0.7 : 0.18} />
-              <rect width={w} height={17} rx={4} fill={drag === l.id ? 'var(--ink)' : 'var(--surface-2)'} stroke={l.side > 0 ? 'var(--pos)' : 'var(--neg)'} strokeOpacity=".7" />
-              <text x={w / 2} y={12} textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill={drag === l.id ? 'var(--bg)' : 'var(--ink)'}>
-                {lab}
-              </text>
-            </g>
-          )
-        })}
-
         {/* hover */}
         {hover != null && hx != null && !drag && (
           <g pointerEvents="none">
@@ -237,6 +167,23 @@ export default function PayoffChart({ c, A, half: halfProp, onDragStart, onDrag 
           </g>
         )}
       </svg>
+      {opt.length > 0 && (
+        <StrikeRuler
+          strikes={ks}
+          spot={S}
+          range={[x0, x1]}
+          insetL={PAD.l}
+          insetR={PAD.r}
+          legs={opt.map((l, i) => ({ i, K: l.K, type: l.type as 'C' | 'P', qty: l.side * l.qty }))}
+          active={active != null && active < opt.length ? active : null}
+          onPick={setActive}
+          onChange={(i, K) => onDrag(opt[i].id, K)}
+          onStart={() => (onDragStart(), setFrozen(halfProp), setDrag('ruler'))}
+          onEnd={() => setDrag(null)}
+          label={t('demo.ruler')}
+          spotLabel={`${t('demo.rulerSpot')} $${S.toFixed(2)}`}
+        />
+      )}
 
       {/* readout */}
       {hx != null && !drag && (

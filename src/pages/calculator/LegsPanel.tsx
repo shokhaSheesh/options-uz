@@ -6,6 +6,7 @@ import { EXPIRIES, dteOf, fmtDate, quote, roundK, strikeStep, strikes } from '..
 import { Checkbox, InfoTip, Select, Stepper } from '../../components/controls'
 import { legQuote, prem, type Ctx, type Leg } from './model'
 import type { Calc } from './useCalc'
+import { AddLegMenu } from './Pickers'
 
 /** keeps a draft while typing; commits on blur / Enter */
 function PriceInput({ value, onCommit, label }: { value: number; onCommit: (v: number) => void; label: string }) {
@@ -171,6 +172,11 @@ export default function LegsPanel({ c, calc }: { c: Ctx; calc: Calc }) {
         <Row key={l.id} l={l} c={c} calc={calc} />
       ))}
       {c.st.legs.length === 0 && <li className="px-5 py-8 text-[13.5px] text-dim">{t('calc.legs.empty')}</li>}
+      {/* add a leg right where the legs are (client, 10 Dec 02:04) */}
+      <li className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <span className="text-[12.5px] text-dim">{t('calc.legs.addHere')}</span>
+        <AddLegMenu onAdd={calc.addLeg} />
+      </li>
     </ul>
   )
 }
